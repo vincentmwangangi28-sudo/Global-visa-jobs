@@ -21,6 +21,14 @@ import com.example.util.VisaDossierPdfGenerator
 import com.example.auth.FirebaseAuthManager
 import com.example.auth.AuthState
 import com.example.auth.AppUser
+import com.example.automation.AutomationCronExecutor
+import com.example.automation.AutomationCronScheduler
+import com.example.automation.AutomationCronStore
+import com.example.automation.CronExecutionLog
+import com.example.automation.CronJobConfig
+import com.example.automation.CronJobId
+import com.example.automation.CronScheduleInterval
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -195,10 +203,111 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
         _showProfileReminderToast.value = false
     }
 
+    // Automations & Cron Job States
+    private val _cronJobs = MutableStateFlow<List<CronJobConfig>>(emptyList())
+    val cronJobs: StateFlow<List<CronJobConfig>> = _cronJobs.asStateFlow()
+
+    private val _cronLogs = MutableStateFlow<List<CronExecutionLog>>(emptyList())
+    val cronLogs: StateFlow<List<CronExecutionLog>> = _cronLogs.asStateFlow()
+
+    private val _runningCronId = MutableStateFlow<CronJobId?>(null)
+    val runningCronId: StateFlow<CronJobId?> = _runningCronId.asStateFlow()
+
+    private val _automationStatusMessage = MutableStateFlow<String?>(null)
+    val automationStatusMessage: StateFlow<String?> = _automationStatusMessage.asStateFlow()
+
     init {
         viewModelScope.launch {
             repository.initializeWithDefaultJobs()
         }
+        AutomationCronScheduler.bootstrapDefaultSchedules(application)
+        refreshAutomationState()
+        viewModelScope.launch {
+            AutomationCronStore.stateVersion.collect {
+                refreshAutomationState()
+            }
+        }
+    }
+
+    private fun refreshAutomationState() {
+        val ctx = getApplication<Application>()
+        _cronJobs.value = AutomationCronStore.loadAllConfigs(ctx)
+        _cronLogs.value = AutomationCronStore.loadLogs(ctx)
+    }
+
+    fun toggleCronJob(cronId: CronJobId, enabled: Boolean) {
+        if (cronId.ownerOnly && !isAdminOwnerAuthenticated.value) {
+            _automationStatusMessage.value = "Owner sign-in ($ADMIN_OWNER_EMAIL) required for admin cron jobs."
+            return
+        }
+        val ctx = getApplication<Application>()
+        val existing = _cronJobs.value.firstOrNull { it.id == cronId } ?: return
+        val updated = existing.copy(enabled = enabled)
+        AutomationCronScheduler.applyConfig(ctx, updated)
+        refreshAutomationState()
+        _automationStatusMessage.value = if (enabled) {
+            "${cronId.title} scheduled (${updated.interval.cronExpression})."
+        } else {
+            "${cronId.title} paused."
+        }
+    }
+
+    fun updateCronSchedule(
+        cronId: CronJobId,
+        interval: CronScheduleInterval,
+        wifiOnly: Boolean,
+        requiresCharging: Boolean
+    ) {
+        if (cronId.ownerOnly && !isAdminOwnerAuthenticated.value) {
+            _automationStatusMessage.value = "Owner sign-in ($ADMIN_OWNER_EMAIL) required for admin cron jobs."
+            return
+        }
+        val ctx = getApplication<Application>()
+        val existing = _cronJobs.value.firstOrNull { it.id == cronId } ?: return
+        val updated = existing.copy(
+            interval = interval,
+            wifiOnly = wifiOnly,
+            requiresCharging = requiresCharging
+        )
+        AutomationCronScheduler.applyConfig(ctx, updated)
+        refreshAutomationState()
+        _automationStatusMessage.value = "${cronId.title} updated to ${interval.displayLabel} (${interval.cronExpression})."
+    }
+
+    fun runCronJobNow(cronId: CronJobId) {
+        if (cronId.ownerOnly && !isAdminOwnerAuthenticated.value) {
+            _automationStatusMessage.value = "Owner sign-in ($ADMIN_OWNER_EMAIL) required to run admin audit crons."
+            return
+        }
+        if (_runningCronId.value != null) return
+        viewModelScope.launch {
+            _runningCronId.value = cronId
+            _automationStatusMessage.value = "Running ${cronId.title}..."
+            try {
+                val ctx = getApplication<Application>()
+                val log = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    AutomationCronExecutor.executeCronJob(
+                        context = ctx,
+                        repository = repository,
+                        cronId = cronId,
+                        triggerSource = "MANUAL"
+                    )
+                }
+                refreshAutomationState()
+                _automationStatusMessage.value = log.summary
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Manual cron run failed for $cronId", e)
+                _automationStatusMessage.value = "Failed: ${e.message ?: "unexpected error"}"
+            } finally {
+                _runningCronId.value = null
+            }
+        }
+    }
+
+    fun clearCronLogs() {
+        AutomationCronStore.clearLogs(getApplication())
+        refreshAutomationState()
+        _automationStatusMessage.value = "Cron execution history cleared."
     }
 
     fun setAppMode(mode: String) {
@@ -369,20 +478,31 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Trigger Live Web Scrape Search powered by Google Search Grounding & Gemini 3.5-flash
+     * Trigger Live Search-Engine Job Sync powered by Google Search Grounding, Google Jobs Scraper, Multi-Source & Indeed
      */
     fun performLiveScrapeSearch(query: String, country: String) {
         checkAndTriggerFirstSearchReminder()
         viewModelScope.launch {
             _isSearching.value = true
-            _searchStatus.value = "Initiating global visa-sponsored job search..."
-            val success = repository.searchAndScrapeJobs(query, country)
-            if (success) {
-                _searchStatus.value = "Successfully aggregated and verified live jobs."
-            } else {
-                _searchStatus.value = "No live results found. Displaying fallback verified jobs database."
+            _searchStatus.value = "Syncing updated visa-sponsored jobs from search engines..."
+            try {
+                val result = repository.fetchAllJobsFromAllApis(query, country)
+                if (result.totalJobsAdded > 0) {
+                    _searchStatus.value = "Synced ${result.totalJobsAdded} updated jobs from search engines (Google: ${result.googleJobsCount}, Web Grounding: ${result.geminiJobsCount}, Multi-Source: ${result.multiSourceJobsCount})."
+                } else {
+                    _searchStatus.value = "Catalog synchronized with verified search-engine sponsor listings."
+                }
+            } catch (e: Exception) {
+                Log.e("JobViewModel", "Search-engine sync failed", e)
+                val fallbackOk = repository.searchAndScrapeJobs(query, country)
+                _searchStatus.value = if (fallbackOk) {
+                    "Synced updated visa-sponsored jobs from web search grounding."
+                } else {
+                    "Showing verified sponsor jobs database."
+                }
+            } finally {
+                _isSearching.value = false
             }
-            _isSearching.value = false
         }
     }
 

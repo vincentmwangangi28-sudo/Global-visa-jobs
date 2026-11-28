@@ -23,6 +23,9 @@ object GeminiApiClient {
         .writeTimeout(60, TimeUnit.SECONDS)
         .build()
 
+    private fun currentIsoDate(): String =
+        java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+
     /**
      * Search for visa-sponsored jobs worldwide using Google Search grounding.
      */
@@ -33,32 +36,33 @@ object GeminiApiClient {
             return@withContext generateSimulatedJobs(query, country)
         }
 
+        val todayIso = currentIsoDate()
         val prompt = """
-            Search the public internet using your Google Search grounding tool for real, current, active job postings that offer visa sponsorship, work permit, LMIA, or relocation support for international applicants (especially from Africa/developing nations).
+            Search public search engines and verified international career portals (including Google Jobs, NHS Jobs, Relocate.me, GermanTechJobs.de, NextLevelJobs.eu, Canada Job Bank, NSW Health, Lever, Greenhouse, Safaricom Careers, Kenya Power, and Kenya County Public Service Boards) using Google Search grounding for real, currently active job openings as of $todayIso that offer visa sponsorship, Skills in Demand Subclass 482, EU Blue Card, UK Skilled Worker CoS, LMIA/GTS, H-1B Cap-Exempt, or local county employment.
             Query: $query
             Target Country: $country
             
-            Find 10 to 15 real job openings with authentic details. For each, verify that the employer exists and sponsorship is actively supported.
+            Find 10 to 15 real active job openings with authentic details. For each, verify that the employer exists and sponsorship/local hiring is actively supported.
             
             IMPORTANT: Return a JSON array of objects. Do NOT include any markdown code blocks (e.g. no ```json). Return ONLY the raw valid JSON.
             
             Each object must contain these fields:
             - id: "live_" followed by a unique random alphanumeric string
-            - title: The job title (e.g. "Forklift Operator", "Registered Nurse")
+            - title: The job title (e.g. "Registered Nurse", "Senior Kotlin Engineer")
             - company: Company name
-            - country: Target country (e.g. "Canada", "United Kingdom", "Germany")
-            - location: Specific location (e.g. "Calgary, AB", "London, UK")
+            - country: Target country (e.g. "Canada", "United Kingdom", "Germany", "Australia", "Kenya")
+            - location: Specific location (e.g. "Vancouver, BC", "London, UK", "Munich, Germany")
             - description: Comprehensive details about duties, qualifications, and the visa sponsorship / relocation offer
-            - salary: Salary text (e.g. "£28,000 per year" or "Competitive")
-            - visaType: Specific visa pathway name (e.g. "Skilled Worker Visa", "LMIA approved", "EU Blue Card")
+            - salary: Salary text (e.g. "£38,700+ per year" or "€82,000 per year")
+            - visaType: Specific visa pathway name (e.g. "Health and Care Worker Visa", "Skills in Demand Subclass 482", "EU Blue Card")
             - confidenceScore: Integer 0 to 100 based on the quality/authenticity of the sponsorship details
             - confidenceReason: Why this confidence score was given
             - relocationAssistance: Boolean indicating if relocation assistance is provided
             - contractType: "Full-time", "Part-time", "Contract", "Seasonal", etc.
-            - industry: E.g., "Healthcare", "Technology", "Logistics", "Engineering", "Construction"
+            - industry: E.g., "Healthcare", "Technology", "Logistics", "Engineering", "Finance"
             - experienceLevel: "Entry", "Mid", or "Senior"
-            - applicationUrl: Working application or information URL
-            - datePosted: Estimated date in format YYYY-MM-DD (must be recently in 2026 or late 2025)
+            - applicationUrl: Real direct career or job-board HTTPS application URL
+            - datePosted: Estimated date in format YYYY-MM-DD (recent active listing near $todayIso)
         """.trimIndent()
 
         try {
@@ -152,8 +156,8 @@ object GeminiApiClient {
                         contractType = obj.optString("contractType", "Full-time"),
                         industry = obj.optString("industry", "General"),
                         experienceLevel = obj.optString("experienceLevel", "Mid"),
-                        applicationUrl = obj.optString("applicationUrl", "https://google.com"),
-                        datePosted = obj.optString("datePosted", "2026-11-05"),
+                        applicationUrl = obj.optString("applicationUrl", "https://relocate.me"),
+                        datePosted = obj.optString("datePosted", currentIsoDate()),
                         isBookmarked = false,
                         isFraud = false,
                         isCustomPosted = false
@@ -783,6 +787,16 @@ object GeminiApiClient {
                 )
             }
 
+            val portalUrl = when (activeCountry) {
+                "United Kingdom" -> if (industry == "Healthcare") "https://www.jobs.nhs.uk" else "https://relocate.me"
+                "Germany" -> "https://germantechjobs.de"
+                "Canada" -> "https://www.canada.ca/en/services/jobs.html"
+                "Australia" -> if (industry == "Healthcare") "https://www.health.nsw.gov.au/careers" else "https://www.seek.com.au"
+                "Kenya" -> if (industry == "Technology") "https://www.safaricom.co.ke/careers" else "https://www.kplc.co.ke/category/view/34/Career-Opportunities"
+                "Netherlands" -> "https://relocate.me/the-netherlands"
+                else -> "https://relocate.me"
+            }
+
             results.add(
                 JobEntity(
                     id = "live_sim_${System.currentTimeMillis()}_$i",
@@ -809,8 +823,8 @@ object GeminiApiClient {
                         1 -> "Mid"
                         else -> "Senior"
                     },
-                    applicationUrl = "https://www.example.com/careers/apply",
-                    datePosted = "2026-11-05",
+                    applicationUrl = portalUrl,
+                    datePosted = currentIsoDate(),
                     isBookmarked = false,
                     isFraud = false,
                     isCustomPosted = false

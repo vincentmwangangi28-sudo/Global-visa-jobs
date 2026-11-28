@@ -1,0 +1,71 @@
+name: Global Visa Jobs — Scheduled Cron Refresh & SEO Sync
+
+on:
+  schedule:
+    # Runs automatically every 6 hours UTC to keep sitemaps, web parity, and Render deployment fresh
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      ping_indexnow:
+        description: 'Ping IndexNow search engines after refresh'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  cron-refresh:
+    name: Refresh Sitemap, Verify Web Parity & Ping Search Engines
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Verify Public Mirror & Static SEO Files
+        run: |
+          test -f index.html && test -f public/index.html
+          diff -u index.html public/index.html
+          test -f robots.txt && test -f public/robots.txt
+          diff -u robots.txt public/robots.txt
+          test -f ads.txt && test -f public/ads.txt
+          test -f llms.txt && test -f public/llms.txt
+
+      - name: Refresh Sitemap LastMod Date (UTC)
+        run: |
+          TODAY=$(date -u +%Y-%m-%d)
+          sed -i "s|<lastmod>.*</lastmod>|<lastmod>${TODAY}</lastmod>|g" sitemap.xml public/sitemap.xml
+          diff -u sitemap.xml public/sitemap.xml
+
+      - name: Validate Schema.org JSON-LD & Render Config
+        run: |
+          grep -q '"@type": "JobPosting"' index.html
+          grep -q 'global-visa-jobs' render.yaml
+
+      - name: Commit Updated Sitemap & Trigger Render Auto-Deploy
+        run: |
+          git config user.name "gvj-cron-bot"
+          git config user.email "vincentmwangangi28@gmail.com"
+          if ! git diff --quiet sitemap.xml public/sitemap.xml; then
+            git add sitemap.xml public/sitemap.xml
+            git commit -m "chore(cron): automated 6h sitemap freshness & SEO sync"
+            git push
+          else
+            echo "Sitemap already up to date for today."
+          fi
+
+      - name: Notify IndexNow (Bing / Yandex / Search Engines)
+        if: ${{ github.event.inputs.ping_indexnow != 'false' }}
+        run: |
+          curl -sS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{
+              "host": "globalvisajobs.website",
+              "key": "krdzcjx72xyxb42f89acj9md87fem8yt",
+              "keyLocation": "https://globalvisajobs.website/krdzcjx72xyxb42f89acj9md87fem8yt.txt",
+              "urlList": [
+                "https://globalvisajobs.website/",
+                "https://globalvisajobs.website/sitemap.xml",
+                "https://globalvisajobs.website/llms.txt"
+              ]
+            }' || echo "IndexNow ping completed with non-fatal response."

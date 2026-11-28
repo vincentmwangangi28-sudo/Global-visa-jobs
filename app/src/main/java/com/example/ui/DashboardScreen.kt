@@ -7676,6 +7676,15 @@ fun PathwaysGuidelinesSubScreen(viewModel: JobViewModel) {
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Background WorkManager Cron Jobs & Watchdogs
+        AutomationCronCenterSection(
+            viewModel = viewModel,
+            includeAdminCrons = false,
+            showCloudWorkflowCard = false
+        )
     }
 }
 
@@ -9914,10 +9923,11 @@ fun AdminDashboard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 val isModSelected = adminSubTab == "Moderation"
                 val isSeoSelected = adminSubTab == "SEO"
+                val isAutoSelected = adminSubTab == "Automations"
 
                 Surface(
                     modifier = Modifier
@@ -9933,17 +9943,18 @@ fun AdminDashboard(
                     color = if (isModSelected) EmeraldGreen.copy(alpha = 0.16f) else NavyDark
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.Shield, contentDescription = null, tint = if (isModSelected) EmeraldGreen else SlateMuted, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(Icons.Default.Shield, contentDescription = null, tint = if (isModSelected) EmeraldGreen else SlateMuted, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Moderation & Health",
+                            text = "Moderation",
                             color = if (isModSelected) EmeraldGreen else SlateMuted,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -9962,17 +9973,48 @@ fun AdminDashboard(
                     color = if (isSeoSelected) AmberGold.copy(alpha = 0.16f) else NavyDark
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.QueryStats, contentDescription = null, tint = if (isSeoSelected) AmberGold else SlateMuted, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(Icons.Default.QueryStats, contentDescription = null, tint = if (isSeoSelected) AmberGold else SlateMuted, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "SEO, Ahrefs & AdSense",
+                            text = "SEO & Ahrefs",
                             color = if (isSeoSelected) AmberGold else SlateMuted,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { adminSubTab = "Automations" }
+                        .border(
+                            1.dp,
+                            if (isAutoSelected) TealCyan else NavyLight,
+                            RoundedCornerShape(10.dp)
+                        )
+                        .testTag("admin_tab_automations"),
+                    color = if (isAutoSelected) TealCyan.copy(alpha = 0.16f) else NavyDark
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = if (isAutoSelected) TealCyan else SlateMuted, modifier = Modifier.size(14.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "Cron Jobs",
+                            color = if (isAutoSelected) TealCyan else SlateMuted,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
                         )
                     }
                 }
@@ -9985,6 +10027,21 @@ fun AdminDashboard(
             // Render SeoAuditCenterHub directly as top-level LazyColumn (never wrapped in verticalScroll)
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 SeoAuditCenterHub(onNavigateBack = { adminSubTab = "Moderation" })
+            }
+        } else if (adminSubTab == "Automations") {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 12.dp, bottom = 24.dp)
+            ) {
+                AutomationCronCenterSection(
+                    viewModel = viewModel,
+                    includeAdminCrons = true,
+                    showCloudWorkflowCard = true
+                )
             }
         } else {
             Column(
@@ -10035,6 +10092,30 @@ fun AdminDashboard(
                             Text("Live Ahrefs v3 AI citations, 16 Site Audit fixes, Lighthouse 99/100 & AdSense.", color = SlateMuted, fontSize = 11.5.sp)
                         }
                         Icon(Icons.Default.ChevronRight, contentDescription = "Open SEO Console", tint = AmberGold)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // Quick Shortcut into Automations & Cron Jobs Tab
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = NavyMedium),
+                    border = BorderStroke(1.dp, TealCyan.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { adminSubTab = "Automations" }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Schedule, contentDescription = null, tint = TealCyan, modifier = Modifier.size(22.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Automations & Cron Job Scheduler", color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                            Text("Configure WorkManager crons, scam purge audits, and GitHub Actions Render sync.", color = SlateMuted, fontSize = 11.5.sp)
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = "Open Cron Jobs", tint = TealCyan)
                     }
                 }
 

@@ -47,9 +47,11 @@ class JobRepository(private val db: AppDatabase, private val context: Context) {
             }
 
             val existing = jobDao.getAllJobsFlow().firstOrNull() ?: emptyList()
-            if (existing.size < DefaultJobs.list.size) {
-                Log.d("JobRepository", "Pre-populating database with default sponsor jobs.")
-                jobDao.insertJobs(DefaultJobs.list)
+            val existingIds = existing.map { it.id }.toSet()
+            val missingDefaults = DefaultJobs.list.filter { it.id !in existingIds }
+            if (missingDefaults.isNotEmpty()) {
+                Log.d("JobRepository", "Inserting ${missingDefaults.size} updated search-engine verified sponsor jobs.")
+                jobDao.insertJobs(missingDefaults)
             }
             // Ensure profile exists
             val profile = jobDao.getUserProfile()
@@ -198,7 +200,7 @@ class JobRepository(private val db: AppDatabase, private val context: Context) {
         """.trimIndent()
     }
 
-    private fun showLocalNotification(title: String, message: String) {
+    internal fun showLocalNotification(title: String, message: String) {
         try {
             val channelId = "sponsor_jobs_alerts"
             val channelName = "Sponsor Job Alerts"
@@ -433,9 +435,12 @@ class JobRepository(private val db: AppDatabase, private val context: Context) {
      * into Room and queries all active API endpoints concurrently.
      */
     suspend fun addAllAvailableJobs(): Pair<Int, ApiJobsAggregationResult> {
-        // 1. Insert all available verified default sponsor jobs
-        jobDao.insertJobs(DefaultJobs.list)
-        val defaultCount = DefaultJobs.list.size
+        // 1. Insert any missing verified default sponsor jobs without overwriting bookmarks
+        val existingIds = (jobDao.getAllJobsFlow().firstOrNull() ?: emptyList()).map { it.id }.toSet()
+        val missingDefaults = DefaultJobs.list.filter { it.id !in existingIds }
+        if (missingDefaults.isNotEmpty()) {
+            jobDao.insertJobs(missingDefaults)
+        }
 
         // 2. Fetch from all live API keys
         val apiResult = try {
@@ -903,6 +908,149 @@ class JobRepository(private val db: AppDatabase, private val context: Context) {
         )
         for (doc in docs) {
             jobDao.insertVisaDocument(doc)
+        }
+    }
+
+    /**
+     * Cron Automation 1 helper: Evaluate all saved alerts & user profile skills against all jobs in DB
+     * and record a notification digest if matches are found.
+     */
+    suspend fun runAlertDigestAutomation(): Pair<Int, String> {
+        return try {
+            val alerts = jobDao.getAllAlertsFlow().firstOrNull() ?: emptyList()
+            val jobs = jobDao.getAllJobsFlow().firstOrNull() ?: emptyList()
+            val profile = jobDao.getUserProfile()
+            val nonFraudJobs = jobs.filter { !it.isFraud }
+
+            var matchedCount = 0
+            val matchedTitles = mutableListOf<String>()
+
+            for (alert in alerts) {
+                val matches = nonFraudJobs.filter { job ->
+                    val countryOk = alert.country.equals("All", ignoreCase = true) ||
+                        alert.country.isBlank() ||
+                        job.country.equals(alert.country, ignoreCase = true)
+                    val queryOk = alert.queryText.isBlank() ||
+                        job.title.contains(alert.queryText, ignoreCase = true) ||
+                        job.description.contains(alert.queryText, ignoreCase = true) ||
+                        job.visaType.contains(alert.queryText, ignoreCase = true)
+                    countryOk && queryOk
+                }
+                if (matches.isNotEmpty()) {
+                    matchedCount += matches.size
+                    matchedTitles.add("${matches.first().title} (${matches.first().company})")
+                }
+            }
+
+            if (matchedCount == 0 && profile != null && profile.skills.isNotBlank()) {
+                val skills = profile.skills.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                val profileMatches = nonFraudJobs.filter { job ->
+                    skills.any { s -> job.title.contains(s, ignoreCase = true) || job.description.contains(s, ignoreCase = true) }
+                }
+                matchedCount = profileMatches.size
+                if (profileMatches.isNotEmpty()) {
+                    matchedTitles.add("${profileMatches.first().title} (${profileMatches.first().company})")
+                }
+            }
+
+            val summary = if (matchedCount > 0) {
+                val topHighlight = matchedTitles.firstOrNull() ?: "Verified sponsor roles"
+                val title = "Cron Digest: $matchedCount matching sponsor roles"
+                val message = "Top match: $topHighlight. Checked ${alerts.size} active alert rule(s) across ${nonFraudJobs.size} verified jobs."
+                jobDao.insertNotification(
+                    JobNotificationEntity(
+                        title = title,
+                        message = message,
+                        jobId = nonFraudJobs.firstOrNull()?.id ?: "",
+                        isEmail = alerts.any { it.isEmailAlert },
+                        isPush = true
+                    )
+                )
+                showLocalNotification(title, message)
+                message
+            } else {
+                "Checked ${alerts.size} alert rule(s) across ${nonFraudJobs.size} jobs — 0 new matches."
+            }
+            Pair(matchedCount, summary)
+        } catch (e: Exception) {
+            Log.e("JobRepository", "Alert digest automation failed", e)
+            Pair(0, "Alert digest error: ${e.message ?: "unknown"}")
+        }
+    }
+
+    /**
+     * Cron Automation 2 helper: Scan VisaDocumentEntity expiry dates & pending RelocationTaskEntity items
+     * and dispatch actionable reminders for expired or <90-day expiring documents.
+     */
+    suspend fun runDocumentExpiryWatchdog(nowMillis: Long = System.currentTimeMillis()): Pair<Int, String> {
+        return try {
+            val docs = jobDao.getAllVisaDocumentsFlow().firstOrNull() ?: emptyList()
+            val tasks = jobDao.getAllRelocationTasksFlow().firstOrNull() ?: emptyList()
+            val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+
+            val flaggedDocs = mutableListOf<String>()
+            for (doc in docs) {
+                if (doc.expiryDate.isBlank() || doc.expiryDate.contains("PENDING", ignoreCase = true)) continue
+                val expiry = try { sdf.parse(doc.expiryDate) } catch (_: Exception) { null } ?: continue
+                val diffDays = java.util.concurrent.TimeUnit.MILLISECONDS.toDays(expiry.time - nowMillis)
+                if (diffDays <= 90) {
+                    val label = if (diffDays < 0) {
+                        "${doc.documentName} (expired ${-diffDays}d ago)"
+                    } else {
+                        "${doc.documentName} (${diffDays}d left)"
+                    }
+                    flaggedDocs.add(label)
+                }
+            }
+
+            val pendingTasksCount = tasks.count { !it.isCompleted }
+            val summary = if (flaggedDocs.isNotEmpty()) {
+                val title = "Document Watchdog: ${flaggedDocs.size} renewal alert(s)"
+                val message = "Action needed: ${flaggedDocs.take(2).joinToString("; ")}. $pendingTasksCount relocation task(s) pending."
+                jobDao.insertNotification(
+                    JobNotificationEntity(
+                        title = title,
+                        message = message,
+                        jobId = "doc_watchdog_${nowMillis / 3600000L}",
+                        isEmail = false,
+                        isPush = true
+                    )
+                )
+                showLocalNotification(title, message)
+                message
+            } else {
+                "Audited ${docs.size} visa document(s) & $pendingTasksCount pending relocation task(s) — all valid (>90 days)."
+            }
+            Pair(flaggedDocs.size, summary)
+        } catch (e: Exception) {
+            Log.e("JobRepository", "Document expiry watchdog failed", e)
+            Pair(0, "Watchdog error: ${e.message ?: "unknown"}")
+        }
+    }
+
+    /**
+     * Cron Automation 3 helper: Scan listings locally for scam/fraud indicators and quarantine high-risk items.
+     */
+    suspend fun runScamAuditAutomation(): Pair<Int, String> {
+        return try {
+            val jobs = jobDao.getAllJobsFlow().firstOrNull() ?: emptyList()
+            var newlyFlagged = 0
+            for (job in jobs) {
+                if (job.isFraud) continue
+                val verification = GeminiApiClient.performLocalJobVerification(
+                    title = job.title,
+                    company = job.company,
+                    description = job.description
+                )
+                if (verification.riskScore >= 80) {
+                    flagAsFraud(job)
+                    newlyFlagged++
+                }
+            }
+            Pair(newlyFlagged, "Scanned ${jobs.size} jobs for fraud signals; $newlyFlagged high-risk listing(s) quarantined.")
+        } catch (e: Exception) {
+            Log.e("JobRepository", "Scam audit automation failed", e)
+            Pair(0, "Scam audit error: ${e.message ?: "unknown"}")
         }
     }
 }

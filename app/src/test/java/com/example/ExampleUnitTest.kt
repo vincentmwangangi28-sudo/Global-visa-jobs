@@ -272,6 +272,64 @@ class ExampleUnitTest {
     assertFalse(com.example.ui.isAdminOwner("vincentmwangangi28@yahoo.com"))
     assertFalse(com.example.ui.isAdminOwner("other.admin@gmail.com"))
   }
+
+  @Test
+  fun testDefaultJobsContainsUpdated2026SearchEngineJobs() {
+    val jobs = com.example.data.DefaultJobs.list
+    val ids = jobs.map { it.id }
+    assertEquals(ids.size, ids.toSet().size)
+
+    val expectedSearchEngineIds = listOf(
+      "se_2026_uk_nhs_acute_nurse",
+      "se_2026_uk_wise_platform",
+      "se_2026_de_personio_cloud",
+      "se_2026_de_agilerobots",
+      "se_2026_nl_adyen_fintech",
+      "se_2026_ca_vch_icu_nurse",
+      "se_2026_ca_wealthsimple_gts",
+      "se_2026_au_nsw_nurse_482",
+      "se_2026_au_wsp_civil_482",
+      "se_2026_ie_hse_icu_nurse",
+      "se_2026_us_mayo_bioinformatics",
+      "se_2026_ae_g42_genai",
+      "se_2026_ke_safaricom_cloud",
+      "se_2026_ke_kplc_grid",
+      "se_2026_ke_cpsb_medical"
+    )
+
+    val freshJobs = jobs.filter { it.id in expectedSearchEngineIds }
+    assertEquals(15, freshJobs.size)
+    assertTrue(freshJobs.all { it.datePosted in setOf("2026-11-27", "2026-11-28") })
+    assertTrue(freshJobs.all { it.applicationUrl.startsWith("https://") && !it.applicationUrl.contains("example.com") })
+    assertTrue(freshJobs.any { it.visaType.contains("Subclass 482") })
+    assertTrue(freshJobs.any { it.visaType.contains("EU Blue Card") })
+    assertTrue(freshJobs.any { it.visaType.contains("Health and Care Worker Visa") })
+    assertTrue(freshJobs.any { it.visaType.contains("H-1B Cap-Exempt") })
+  }
+
+  @Test
+  fun testAutomationCronSchedulesAndHelpers() {
+    val crons = com.example.automation.CronJobId.entries
+    assertEquals(4, crons.size)
+    assertTrue(crons.first { it == com.example.automation.CronJobId.SEARCH_ENGINE_JOB_SYNC }.defaultEnabled)
+    assertTrue(crons.first { it == com.example.automation.CronJobId.ALERT_DIGEST_MATCHER }.defaultEnabled)
+    assertTrue(crons.first { it == com.example.automation.CronJobId.DOC_EXPIRY_WATCHDOG }.defaultEnabled)
+    assertTrue(crons.first { it == com.example.automation.CronJobId.SEO_AHREFS_SITE_AUDIT }.ownerOnly)
+    assertFalse(crons.first { it == com.example.automation.CronJobId.SEARCH_ENGINE_JOB_SYNC }.ownerOnly)
+
+    val now = 1_795_000_000_000L
+    val next6h = com.example.automation.AutomationCronHelpers.computeNextRunTimestamp(
+      now,
+      com.example.automation.CronScheduleInterval.SIX_HOURS
+    )
+    assertEquals(now + 360L * 60_000L, next6h)
+    assertEquals("0 */6 * * *", com.example.automation.CronScheduleInterval.SIX_HOURS.cronExpression)
+    assertEquals("in 6h 0m", com.example.automation.AutomationCronHelpers.formatCountdownUntil(next6h, now))
+
+    val yaml = com.example.automation.AutomationCronHelpers.renderGitHubActionsCronYaml("0 */6 * * *")
+    assertTrue(yaml.contains("cron: '0 */6 * * *'"))
+    assertTrue(yaml.contains("sitemap.xml"))
+  }
 }
 
 
