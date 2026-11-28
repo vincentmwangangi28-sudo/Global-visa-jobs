@@ -24,6 +24,11 @@ import com.example.auth.AppUser
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
+const val ADMIN_OWNER_EMAIL = "vincentmwangangi28@gmail.com"
+
+fun isAdminOwner(email: String?): Boolean =
+    email?.trim()?.equals(ADMIN_OWNER_EMAIL, ignoreCase = true) == true
+
 class JobViewModel(application: Application) : AndroidViewModel(application) {
     private val db = Room.databaseBuilder(
         application,
@@ -35,6 +40,9 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
 
     // Firebase Authentication State
     val authState: StateFlow<AuthState> = authManager.authState
+    val isAdminOwnerAuthenticated: StateFlow<Boolean> = authState
+        .map { state -> state is AuthState.Authenticated && isAdminOwner(state.user.email) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
     val isCloudSyncing: StateFlow<Boolean> = FirebaseSyncManager.isSyncing
     val lastCloudSyncTimestamp: StateFlow<Long> = FirebaseSyncManager.lastSyncTimestamp
     val cloudSyncStatusMessage: StateFlow<String?> = FirebaseSyncManager.syncStatusMessage
@@ -194,6 +202,13 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setAppMode(mode: String) {
+        if (mode == "Admin") {
+            val currentUser = (authState.value as? AuthState.Authenticated)?.user
+            if (!isAdminOwner(currentUser?.email)) {
+                _appMode.value = "Jobseeker"
+                return
+            }
+        }
         _appMode.value = mode
     }
 
@@ -1368,17 +1383,21 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun signInWithDemoGoogleAccount(
-        email: String = "vincentmwangangi28@gmail.com",
-        name: String = "Vincent Mwangangi"
+        email: String = "candidate@globalvisajobs.website",
+        name: String = "Global Candidate"
     ) {
         viewModelScope.launch {
             val user = authManager.signInWithDemoGoogleAccount(email, name)
+            if (!isAdminOwner(user.email) && _appMode.value == "Admin") {
+                _appMode.value = "Jobseeker"
+            }
             performCloudSync(user.uid)
         }
     }
 
     fun signOut() {
         viewModelScope.launch {
+            _appMode.value = "Jobseeker"
             authManager.signOut()
         }
     }

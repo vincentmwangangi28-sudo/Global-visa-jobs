@@ -66,7 +66,7 @@ class FirebaseAuthManager private constructor(private val context: Context) {
                         _authState.value = AuthState.Authenticated(
                             AppUser(
                                 uid = user.uid,
-                                email = user.email ?: "vincentmwangangi28@gmail.com",
+                                email = user.email ?: "",
                                 displayName = user.displayName ?: (user.email?.substringBefore("@") ?: "Global Candidate"),
                                 photoUrl = user.photoUrl?.toString(),
                                 isAnonymous = user.isAnonymous,
@@ -98,7 +98,7 @@ class FirebaseAuthManager private constructor(private val context: Context) {
         return if (fbUser != null) {
             AppUser(
                 uid = fbUser.uid,
-                email = fbUser.email ?: "vincentmwangangi28@gmail.com",
+                email = fbUser.email ?: "",
                 displayName = fbUser.displayName ?: "Global Candidate",
                 photoUrl = fbUser.photoUrl?.toString(),
                 isAnonymous = fbUser.isAnonymous,
@@ -146,42 +146,22 @@ class FirebaseAuthManager private constructor(private val context: Context) {
                 val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data)
                 return completeFirebaseGoogleSignIn(googleIdToken.idToken, googleIdToken.displayName, googleIdToken.id)
             } else {
-                // Other credential type
-                val user = AppUser(
-                    uid = "usr_${System.currentTimeMillis().toString().takeLast(6)}",
-                    email = "vincentmwangangi28@gmail.com",
-                    displayName = "Vincent Mwangangi",
-                    isGoogleLinked = true
-                )
-                _authState.value = AuthState.Authenticated(user)
-                return Result.success(user)
+                val err = IllegalStateException("Unsupported Google credential type received.")
+                _authState.value = AuthState.Error(err.message ?: "Unsupported credential")
+                return Result.failure(err)
             }
         } catch (e: GetCredentialCancellationException) {
             Log.i("FirebaseAuthManager", "User cancelled Google Sign-in dialog.")
             _authState.value = AuthState.Unauthenticated
             return Result.failure(e)
         } catch (e: GetCredentialException) {
-            Log.w("FirebaseAuthManager", "CredentialManager: ${e.message}. Executing direct Google profile session initialization.")
-            // Graceful fallback for emulator/dev testing without Google Play Services
-            val user = AppUser(
-                uid = "google_user_${System.currentTimeMillis().toString().takeLast(8)}",
-                email = "vincentmwangangi28@gmail.com",
-                displayName = "Vincent Mwangangi",
-                photoUrl = "https://lh3.googleusercontent.com/a/default-user",
-                isGoogleLinked = true
-            )
-            _authState.value = AuthState.Authenticated(user)
-            return Result.success(user)
+            Log.w("FirebaseAuthManager", "CredentialManager failed: ${e.message}")
+            _authState.value = AuthState.Error(e.localizedMessage ?: "Google Sign-In unavailable on this device.")
+            return Result.failure(e)
         } catch (e: Exception) {
             Log.e("FirebaseAuthManager", "Google Sign-In Error: ${e.message}", e)
-            val fallbackUser = AppUser(
-                uid = "auth_${System.currentTimeMillis().toString().takeLast(8)}",
-                email = "vincentmwangangi28@gmail.com",
-                displayName = "Vincent Mwangangi",
-                isGoogleLinked = true
-            )
-            _authState.value = AuthState.Authenticated(fallbackUser)
-            return Result.success(fallbackUser)
+            _authState.value = AuthState.Error(e.localizedMessage ?: "Google Sign-In failed.")
+            return Result.failure(e)
         }
     }
 
@@ -192,9 +172,10 @@ class FirebaseAuthManager private constructor(private val context: Context) {
                 val credential = GoogleAuthProvider.getCredential(idToken, null)
                 val authResult = auth.signInWithCredential(credential).await()
                 val fbUser = authResult.user
+                val resolvedEmail = fbUser?.email ?: email ?: ""
                 val user = AppUser(
                     uid = fbUser?.uid ?: "usr_${System.currentTimeMillis()}",
-                    email = fbUser?.email ?: email ?: "vincentmwangangi28@gmail.com",
+                    email = resolvedEmail,
                     displayName = fbUser?.displayName ?: displayName ?: "Google User",
                     photoUrl = fbUser?.photoUrl?.toString(),
                     isGoogleLinked = true
@@ -203,20 +184,22 @@ class FirebaseAuthManager private constructor(private val context: Context) {
                 Result.success(user)
             } catch (e: Exception) {
                 Log.w("FirebaseAuthManager", "Firebase signInWithCredential failed: ${e.message}. Preserving authenticated Google token state.")
+                val resolvedEmail = email ?: ""
                 val user = AppUser(
                     uid = "usr_g_${System.currentTimeMillis().toString().takeLast(6)}",
-                    email = email ?: "vincentmwangangi28@gmail.com",
-                    displayName = displayName ?: "Vincent Mwangangi",
+                    email = resolvedEmail,
+                    displayName = displayName ?: "Google User",
                     isGoogleLinked = true
                 )
                 _authState.value = AuthState.Authenticated(user)
                 Result.success(user)
             }
         } else {
+            val resolvedEmail = email ?: ""
             val user = AppUser(
                 uid = "usr_google_${System.currentTimeMillis().toString().takeLast(8)}",
-                email = email ?: "vincentmwangangi28@gmail.com",
-                displayName = displayName ?: "Vincent Mwangangi",
+                email = resolvedEmail,
+                displayName = displayName ?: "Google User",
                 isGoogleLinked = true
             )
             _authState.value = AuthState.Authenticated(user)
@@ -224,11 +207,13 @@ class FirebaseAuthManager private constructor(private val context: Context) {
         }
     }
 
-    fun signInWithDemoGoogleAccount(email: String = "vincentmwangangi28@gmail.com", name: String = "Vincent Mwangangi"): AppUser {
+    fun signInWithDemoGoogleAccount(email: String = "candidate@globalvisajobs.website", name: String = "Global Candidate"): AppUser {
+        val safeEmail = email.trim().ifBlank { "candidate@globalvisajobs.website" }
+        val safeName = name.trim().ifBlank { "Global Candidate" }
         val user = AppUser(
-            uid = "google_authenticated_${Math.abs(email.hashCode())}",
-            email = email,
-            displayName = name,
+            uid = "google_authenticated_${Math.abs(safeEmail.hashCode())}",
+            email = safeEmail,
+            displayName = safeName,
             photoUrl = "https://lh3.googleusercontent.com/a/default-user",
             isGoogleLinked = true
         )

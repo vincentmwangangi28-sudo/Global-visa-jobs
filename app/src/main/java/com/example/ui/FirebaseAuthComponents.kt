@@ -123,10 +123,10 @@ fun GoogleFirebaseAuthCard(
                         },
                         onOneTapDemo = {
                             viewModel.signInWithDemoGoogleAccount(
-                                email = "vincentmwangangi28@gmail.com",
-                                name = "Vincent Mwangangi"
+                                email = "candidate@globalvisajobs.website",
+                                name = "Global Candidate"
                             )
-                            Toast.makeText(context, "Connected as Vincent Mwangangi via Google Auth", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Connected as Candidate Guest session", Toast.LENGTH_SHORT).show()
                         }
                     )
                 }
@@ -461,7 +461,7 @@ private fun UnauthenticatedUserView(
         )
         Spacer(modifier = Modifier.width(6.dp))
         Text(
-            text = "Connect as vincentmwangangi28@gmail.com",
+            text = "Continue as Candidate Guest",
             color = WhiteActive,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium

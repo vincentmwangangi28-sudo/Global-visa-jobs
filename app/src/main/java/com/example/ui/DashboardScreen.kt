@@ -46,8 +46,20 @@ fun DashboardScreen(viewModel: JobViewModel) {
     var showNotificationHub by remember { mutableStateOf(false) }
     var showDownloadAppDialog by remember { mutableStateOf(false) }
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+    val isVincentAdmin by viewModel.isAdminOwnerAuthenticated.collectAsStateWithLifecycle()
     val showProfileReminderToast by viewModel.showProfileReminderToast.collectAsStateWithLifecycle()
     val context = LocalContext.current
+
+    LaunchedEffect(isVincentAdmin, appMode, activeTab) {
+        if (!isVincentAdmin) {
+            if (appMode == "Admin") {
+                viewModel.setAppMode("Jobseeker")
+            }
+            if (activeTab == "SEO") {
+                activeTab = "Discover"
+            }
+        }
+    }
 
     if (showDownloadAppDialog) {
         DownloadAppDialog(onDismiss = { showDownloadAppDialog = false })
@@ -111,16 +123,21 @@ fun DashboardScreen(viewModel: JobViewModel) {
                             }
                         }
 
-                        // Ahrefs Site Explorer Button (Direct Audit Center)
-                        IconButton(
-                            onClick = { activeTab = "SEO" },
-                            modifier = Modifier.padding(end = 4.dp).testTag("ahrefs_site_explorer_topbar_btn")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.QueryStats,
-                                contentDescription = "Ahrefs Site Explorer & Audit",
-                                tint = if (activeTab == "SEO") EmeraldGreen else AmberGold
-                            )
+                        // Owner-Only Admin & Ahrefs Site Explorer Shortcut (Vincent Mwangangi only)
+                        if (isVincentAdmin) {
+                            IconButton(
+                                onClick = {
+                                    viewModel.setAppMode("Admin")
+                                    activeTab = "SEO"
+                                },
+                                modifier = Modifier.padding(end = 4.dp).testTag("ahrefs_site_explorer_topbar_btn")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.QueryStats,
+                                    contentDescription = "Admin SEO, Ahrefs & AdSense Console",
+                                    tint = if (activeTab == "SEO") EmeraldGreen else AmberGold
+                                )
+                            }
                         }
 
                         // Global Notification Bell with Badge
@@ -218,14 +235,18 @@ fun DashboardScreen(viewModel: JobViewModel) {
                                         Toast.makeText(context, "Switched to Employer Mode", Toast.LENGTH_SHORT).show()
                                     }
                                 )
-                                DropdownMenuItem(
-                                    text = { Text("Admin Dashboard", color = WhiteActive) },
-                                    onClick = {
-                                        viewModel.setAppMode("Admin")
-                                        showModeMenu = false
-                                        Toast.makeText(context, "Switched to Admin Mode", Toast.LENGTH_SHORT).show()
-                                    }
-                                )
+                                if (isVincentAdmin) {
+                                    DropdownMenuItem(
+                                        text = { Text("Admin Dashboard (Owner)", color = AmberGold, fontWeight = FontWeight.Bold) },
+                                        onClick = {
+                                            viewModel.setAppMode("Admin")
+                                            activeTab = "Enterprise"
+                                            showModeMenu = false
+                                            Toast.makeText(context, "Opened Admin Console for Vincent Mwangangi", Toast.LENGTH_SHORT).show()
+                                        },
+                                        modifier = Modifier.testTag("dropdown_admin_dashboard_item")
+                                    )
+                                }
                             }
                         }
                     },
@@ -238,18 +259,20 @@ fun DashboardScreen(viewModel: JobViewModel) {
                         containerColor = NavyMedium,
                         tonalElevation = 2.dp
                     ) {
-                        val tabs = listOf(
-                            Triple("Discover", Icons.Default.Search, "Discover"),
-                            Triple("SEO", Icons.Default.QueryStats, "Site Explorer"),
-                            Triple("Radar", Icons.Default.Sensors, "Live"),
-                            Triple("Sponsors", Icons.Default.Verified, "Sponsors"),
-                            Triple("Mentors", Icons.Default.Groups, "Mentors"),
-                            Triple("Interview", Icons.Default.RecordVoiceOver, "Interview"),
-                            Triple("Family", Icons.Default.FamilyRestroom, "Family"),
-                            Triple("Reviews", Icons.Default.RateReview, "Reviews"),
-                            Triple("Remittance", Icons.Default.CurrencyExchange, "Remit"),
-                            Triple("Enterprise", Icons.Default.Settings, "Enterprise")
-                        )
+                        val tabs = buildList {
+                            add(Triple("Discover", Icons.Default.Search, "Discover"))
+                            if (isVincentAdmin) {
+                                add(Triple("SEO", Icons.Default.QueryStats, "Admin SEO"))
+                            }
+                            add(Triple("Radar", Icons.Default.Sensors, "Live"))
+                            add(Triple("Sponsors", Icons.Default.Verified, "Sponsors"))
+                            add(Triple("Mentors", Icons.Default.Groups, "Mentors"))
+                            add(Triple("Interview", Icons.Default.RecordVoiceOver, "Interview"))
+                            add(Triple("Family", Icons.Default.FamilyRestroom, "Family"))
+                            add(Triple("Reviews", Icons.Default.RateReview, "Reviews"))
+                            add(Triple("Remittance", Icons.Default.CurrencyExchange, "Remit"))
+                            add(Triple("Enterprise", Icons.Default.Settings, "Enterprise"))
+                        }
                         tabs.forEach { (tag, icon, label) ->
                             val isSelected = activeTab == tag
                             NavigationBarItem(
@@ -293,21 +316,23 @@ fun DashboardScreen(viewModel: JobViewModel) {
                             Spacer(modifier = Modifier.height(16.dp))
                         }
                     ) {
-                        val tabs = listOf(
-                            Triple("Discover", Icons.Default.Search, "Discover"),
-                            Triple("SEO", Icons.Default.QueryStats, "Site Explorer"),
-                            Triple("Radar", Icons.Default.Sensors, "Live Radar"),
-                            Triple("Sponsors", Icons.Default.Verified, "Sponsor Registry"),
-                            Triple("Mentors", Icons.Default.Groups, "Expat Mentors"),
-                            Triple("Interview", Icons.Default.RecordVoiceOver, "Interview Sim"),
-                            Triple("Family", Icons.Default.FamilyRestroom, "Family Rights"),
-                            Triple("Reviews", Icons.Default.RateReview, "Relocation Reviews"),
-                            Triple("Remittance", Icons.Default.CurrencyExchange, "Tax & Remittance"),
-                            Triple("Match", Icons.Default.Person, "Profile Match"),
-                            Triple("Salaries", Icons.Default.Star, "Salaries"),
-                            Triple("Pathways", Icons.Default.Info, "Visa Paths"),
-                            Triple("Enterprise", Icons.Default.Settings, "Enterprise")
-                        )
+                        val tabs = buildList {
+                            add(Triple("Discover", Icons.Default.Search, "Discover"))
+                            if (isVincentAdmin) {
+                                add(Triple("SEO", Icons.Default.QueryStats, "Admin SEO"))
+                            }
+                            add(Triple("Radar", Icons.Default.Sensors, "Live Radar"))
+                            add(Triple("Sponsors", Icons.Default.Verified, "Sponsor Registry"))
+                            add(Triple("Mentors", Icons.Default.Groups, "Expat Mentors"))
+                            add(Triple("Interview", Icons.Default.RecordVoiceOver, "Interview Sim"))
+                            add(Triple("Family", Icons.Default.FamilyRestroom, "Family Rights"))
+                            add(Triple("Reviews", Icons.Default.RateReview, "Relocation Reviews"))
+                            add(Triple("Remittance", Icons.Default.CurrencyExchange, "Tax & Remittance"))
+                            add(Triple("Match", Icons.Default.Person, "Profile Match"))
+                            add(Triple("Salaries", Icons.Default.Star, "Salaries"))
+                            add(Triple("Pathways", Icons.Default.Info, "Visa Paths"))
+                            add(Triple("Enterprise", Icons.Default.Settings, "Enterprise"))
+                        }
                         tabs.forEach { (tag, icon, label) ->
                             val isSelected = activeTab == tag
                             NavigationRailItem(
@@ -370,8 +395,11 @@ fun DashboardScreen(viewModel: JobViewModel) {
                         .fillMaxHeight()
                 ) {
                     when (activeTab) {
-                        "Discover" -> DiscoverTab(viewModel, isWideScreen, onNavigateTab = { activeTab = it })
-                        "SEO" -> SeoAuditCenterHub(onNavigateBack = { activeTab = "Discover" })
+                        "Discover" -> DiscoverTab(viewModel, isWideScreen, isAdminOwner = isVincentAdmin, onNavigateTab = { activeTab = it })
+                        "SEO" -> AdminDashboard(viewModel, initialSubTab = "SEO", onExitAdmin = {
+                            viewModel.setAppMode("Jobseeker")
+                            activeTab = "Discover"
+                        })
                         "Radar" -> RealTimeMobilityHub(onNavigateToJobSearch = { companyName ->
                             viewModel.performLiveScrapeSearch(companyName, "All")
                             activeTab = "Discover"
@@ -507,6 +535,7 @@ fun DashboardScreen(viewModel: JobViewModel) {
 fun DiscoverTab(
     viewModel: JobViewModel,
     isWideScreen: Boolean = false,
+    isAdminOwner: Boolean = false,
     onNavigateTab: (String) -> Unit = {}
 ) {
     val jobs by viewModel.allJobs.collectAsStateWithLifecycle()
@@ -749,42 +778,50 @@ fun DiscoverTab(
                 .fillMaxWidth()
                 .padding(bottom = 8.dp)
         ) {
-            item {
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { onNavigateTab("SEO") }
-                        .border(1.dp, AmberGold.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-                        .testTag("ahrefs_seo_quick_launcher"),
-                    color = NavyMedium
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+            if (isAdminOwner) {
+                item {
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                viewModel.setAppMode("Admin")
+                                onNavigateTab("SEO")
+                            }
+                            .border(1.dp, AmberGold.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                            .testTag("ahrefs_seo_quick_launcher"),
+                        color = NavyMedium
                     ) {
-                        Icon(Icons.Default.QueryStats, contentDescription = "Ahrefs Site Explorer", tint = AmberGold, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Ahrefs Site Explorer (16 Issues • 12 Opps • Letaido)", color = AmberGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.QueryStats, contentDescription = "Admin Ahrefs Site Explorer", tint = AmberGold, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Admin: Ahrefs Site Explorer & AI Citations", color = AmberGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
-            }
 
-            item {
-                Surface(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable { onNavigateTab("SEO") }
-                        .border(1.dp, EmeraldGreen.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-                        .testTag("lighthouse_adsense_quick_launcher"),
-                    color = NavyMedium
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                item {
+                    Surface(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                viewModel.setAppMode("Admin")
+                                onNavigateTab("SEO")
+                            }
+                            .border(1.dp, EmeraldGreen.copy(alpha = 0.5f), RoundedCornerShape(10.dp))
+                            .testTag("lighthouse_adsense_quick_launcher"),
+                        color = NavyMedium
                     ) {
-                        Icon(Icons.Default.Speed, contentDescription = "Lighthouse & Google AdSense", tint = EmeraldGreen, modifier = Modifier.size(15.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Lighthouse 99/100 • AdSense ($GOOGLE_ADSENSE_PUBLISHER_ID)", color = EmeraldGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(Icons.Default.Speed, contentDescription = "Admin Lighthouse & Google AdSense", tint = EmeraldGreen, modifier = Modifier.size(15.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Admin: Lighthouse 99/100 • AdSense", color = EmeraldGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
                     }
                 }
             }
@@ -9452,6 +9489,7 @@ fun AddAlertDialog(
 @Composable
 fun EnterpriseTab(viewModel: JobViewModel) {
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
+    val isVincentAdmin by viewModel.isAdminOwnerAuthenticated.collectAsStateWithLifecycle()
 
     if (appMode == "Employer") {
         EmployerDashboard(viewModel)
@@ -9474,7 +9512,7 @@ fun EnterpriseTab(viewModel: JobViewModel) {
                 modifier = Modifier.padding(vertical = 8.dp)
             )
             Text(
-                text = "Unlock professional resources, candidate features, recruiter packages, and fraud audit panels.",
+                text = "Unlock professional resources, candidate features, and verified recruiter job-posting packages.",
                 color = SlateMuted,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(bottom = 12.dp)
@@ -9488,14 +9526,18 @@ fun EnterpriseTab(viewModel: JobViewModel) {
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Access Recruiter / Staff Panel",
+                        text = if (isVincentAdmin) "Access Recruiter / Owner Admin Panel" else "Access Recruiter Posting Portal",
                         color = WhiteActive,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Verify sponsoring licences, post direct job roles with 100% confidence trust score, or manage system fraud dashboards.",
+                        text = if (isVincentAdmin) {
+                            "Post direct visa-sponsored roles or open Vincent Mwangangi's owner console (Moderation, Ahrefs SEO, Lighthouse & AdSense)."
+                        } else {
+                            "Verify sponsoring licences and post direct job roles with 100% confidence trust score."
+                        },
                         color = SlateMuted,
                         fontSize = 12.sp,
                         lineHeight = 16.sp
@@ -9509,13 +9551,16 @@ fun EnterpriseTab(viewModel: JobViewModel) {
                         ) {
                             Text("Employer Mode", color = NavyDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
-                        OutlinedButton(
-                            onClick = { viewModel.setAppMode("Admin") },
-                            shape = RoundedCornerShape(10.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = EmeraldGreen),
-                            border = BorderStroke(1.dp, EmeraldGreen)
-                        ) {
-                            Text("Admin Mode", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        if (isVincentAdmin) {
+                            OutlinedButton(
+                                onClick = { viewModel.setAppMode("Admin") },
+                                shape = RoundedCornerShape(10.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = AmberGold),
+                                border = BorderStroke(1.dp, AmberGold),
+                                modifier = Modifier.testTag("enterprise_admin_mode_btn")
+                            ) {
+                                Text("Admin Console", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
                     }
                 }
@@ -9741,125 +9786,336 @@ fun EmployerDashboard(viewModel: JobViewModel) {
 }
 
 @Composable
-fun AdminDashboard(viewModel: JobViewModel) {
+fun AdminDashboard(
+    viewModel: JobViewModel,
+    initialSubTab: String = "Moderation",
+    onExitAdmin: () -> Unit = { viewModel.setAppMode("Jobseeker") }
+) {
+    val authState by viewModel.authState.collectAsStateWithLifecycle()
+    val authenticatedUser = (authState as? com.example.auth.AuthState.Authenticated)?.user
+    val isVincentAdmin = isAdminOwner(authenticatedUser?.email)
     val jobs by viewModel.allJobs.collectAsStateWithLifecycle()
     val reportedJobs = jobs.filter { it.isFraud || it.confidenceScore < 40 }
     val context = LocalContext.current
 
+    if (!isVincentAdmin) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(NavyDark)
+                .padding(20.dp)
+                .testTag("admin_access_restricted_gate"),
+            contentAlignment = Alignment.Center
+        ) {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = NavyMedium),
+                border = BorderStroke(1.dp, CoralRed.copy(alpha = 0.6f)),
+                modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = "Owner Restricted",
+                        tint = CoralRed,
+                        modifier = Modifier.size(36.dp)
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Owner-Only Admin Dashboard",
+                        color = WhiteActive,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Moderation, Ahrefs Site Explorer, Lighthouse Core Web Vitals, and Google AdSense Publisher tools are restricted exclusively to Vincent Mwangangi ($ADMIN_OWNER_EMAIL).",
+                        color = SlateMuted,
+                        fontSize = 12.5.sp,
+                        textAlign = TextAlign.Center,
+                        lineHeight = 18.sp
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    if (authenticatedUser != null) {
+                        Text(
+                            text = "Signed in as: ${authenticatedUser.email}",
+                            color = AmberGold,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Spacer(modifier = Modifier.height(10.dp))
+                    } else {
+                        Button(
+                            onClick = {
+                                viewModel.signInWithGoogle(context) { _, message ->
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth().height(48.dp)
+                        ) {
+                            Text("Sign in with Google ($ADMIN_OWNER_EMAIL)", color = NavyDark, fontWeight = FontWeight.Bold, fontSize = 12.5.sp)
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    OutlinedButton(
+                        onClick = onExitAdmin,
+                        border = BorderStroke(1.dp, NavyLight),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().height(48.dp)
+                    ) {
+                        Text("Return to Candidate Feed", color = WhiteActive, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp)
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    var adminSubTab by remember(initialSubTab) { mutableStateOf(initialSubTab) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp)
+            .background(NavyDark)
+            .testTag("admin_dashboard_owner_container")
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(
-                text = "Moderator & System Health Panel",
-                color = WhiteActive,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { viewModel.setAppMode("Jobseeker") }) {
-                Text("Exit Panel", color = EmeraldGreen)
-            }
-        }
-
-        // Dashboard statistics
-        Card(
-            colors = CardDefaults.cardColors(containerColor = NavyMedium),
-            border = BorderStroke(1.dp, NavyLight),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(14.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                StatItem("Crawled Jobs", jobs.size.toString())
-                StatItem("Flagged Scam", reportedJobs.size.toString())
-                StatItem("API Status", "Active", EmeraldGreen)
-                StatItem("Crawl Engine", "Healthy", EmeraldGreen)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // System Health indicators
-        Text(
-            text = "System Health Indicators",
-            color = WhiteActive,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-        Box(
+        // Admin Owner Header & Console Switcher
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
                 .background(NavyMedium)
-                .padding(10.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                HealthStatusRow("Google Search Grounding Engine", "ONLINE (11ms ping)")
-                HealthStatusRow("Gemini AI Content Moderation Model", "ACTIVE")
-                HealthStatusRow("CV Automated Tailoring Queue", "STANDBY (0 tasks)")
-                HealthStatusRow("Telegram Webhook Listener", "CONNECTED")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Admin Console • Vincent Mwangangi",
+                        color = WhiteActive,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp
+                    )
+                    Text(
+                        text = "Authenticated Owner: ${authenticatedUser?.email}",
+                        color = EmeraldGreen,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                TextButton(onClick = onExitAdmin) {
+                    Text("Exit Panel", color = EmeraldGreen, fontWeight = FontWeight.Bold)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val isModSelected = adminSubTab == "Moderation"
+                val isSeoSelected = adminSubTab == "SEO"
+
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { adminSubTab = "Moderation" }
+                        .border(
+                            1.dp,
+                            if (isModSelected) EmeraldGreen else NavyLight,
+                            RoundedCornerShape(10.dp)
+                        )
+                        .testTag("admin_tab_moderation"),
+                    color = if (isModSelected) EmeraldGreen.copy(alpha = 0.16f) else NavyDark
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.Shield, contentDescription = null, tint = if (isModSelected) EmeraldGreen else SlateMuted, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Moderation & Health",
+                            color = if (isModSelected) EmeraldGreen else SlateMuted,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable { adminSubTab = "SEO" }
+                        .border(
+                            1.dp,
+                            if (isSeoSelected) AmberGold else NavyLight,
+                            RoundedCornerShape(10.dp)
+                        )
+                        .testTag("admin_tab_seo_ahrefs"),
+                    color = if (isSeoSelected) AmberGold.copy(alpha = 0.16f) else NavyDark
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.QueryStats, contentDescription = null, tint = if (isSeoSelected) AmberGold else SlateMuted, modifier = Modifier.size(15.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "SEO, Ahrefs & AdSense",
+                            color = if (isSeoSelected) AmberGold else SlateMuted,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        HorizontalDivider(color = NavyLight)
 
-        // Moderator actions section
-        Text(
-            text = "Fraud Reports & Audit Queue",
-            color = WhiteActive,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-
-        if (reportedJobs.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(NavyMedium),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = "No job reports are pending audit.", color = SlateMuted, fontSize = 12.sp)
+        if (adminSubTab == "SEO") {
+            // Render SeoAuditCenterHub directly as top-level LazyColumn (never wrapped in verticalScroll)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                SeoAuditCenterHub(onNavigateBack = { adminSubTab = "Moderation" })
             }
         } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                reportedJobs.forEach { job ->
-                    Card(
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(top = 12.dp, bottom = 24.dp)
+            ) {
+                // Dashboard statistics
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = NavyMedium),
+                    border = BorderStroke(1.dp, NavyLight),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .border(1.dp, CoralRed, RoundedCornerShape(12.dp)),
-                        colors = CardDefaults.cardColors(containerColor = NavyMedium)
+                            .padding(14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = job.title, color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                            Text(text = "Company: ${job.company}", color = SlateMuted, fontSize = 12.sp)
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = "Flag Reason: User reported as fraud / low score (${job.confidenceScore}%)",
-                                color = CoralRed,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                                TextButton(
-                                    onClick = {
-                                        viewModel.deleteJob(job.id)
-                                        Toast.makeText(context, "Listing permanently deleted.", Toast.LENGTH_SHORT).show()
+                        StatItem("Crawled Jobs", jobs.size.toString())
+                        StatItem("Flagged Scam", reportedJobs.size.toString())
+                        StatItem("API Status", "Active", EmeraldGreen)
+                        StatItem("Crawl Engine", "Healthy", EmeraldGreen)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Quick Shortcut into Ahrefs & Site Audit Tab
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = NavyMedium),
+                    border = BorderStroke(1.dp, AmberGold.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { adminSubTab = "SEO" }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Default.QueryStats, contentDescription = null, tint = AmberGold, modifier = Modifier.size(22.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Site Explorer, Ahrefs AI & Lighthouse Suite", color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                            Text("Live Ahrefs v3 AI citations, 16 Site Audit fixes, Lighthouse 99/100 & AdSense.", color = SlateMuted, fontSize = 11.5.sp)
+                        }
+                        Icon(Icons.Default.ChevronRight, contentDescription = "Open SEO Console", tint = AmberGold)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // System Health indicators
+                Text(
+                    text = "System Health Indicators",
+                    color = WhiteActive,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(NavyMedium)
+                        .padding(10.dp)
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        HealthStatusRow("Google Search Grounding Engine", "ONLINE (11ms ping)")
+                        HealthStatusRow("Gemini AI Content Moderation Model", "ACTIVE")
+                        HealthStatusRow("Ahrefs v3 AI Responses Client", "READY (Secrets BuildConfig)")
+                        HealthStatusRow("CV Automated Tailoring Queue", "STANDBY (0 tasks)")
+                        HealthStatusRow("Telegram Webhook Listener", "CONNECTED")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Moderator actions section
+                Text(
+                    text = "Fraud Reports & Audit Queue",
+                    color = WhiteActive,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(bottom = 8.dp)
+                )
+
+                if (reportedJobs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(80.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(NavyMedium),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(text = "No job reports are pending audit.", color = SlateMuted, fontSize = 12.sp)
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        reportedJobs.forEach { job ->
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .border(1.dp, CoralRed, RoundedCornerShape(12.dp)),
+                                colors = CardDefaults.cardColors(containerColor = NavyMedium)
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(text = job.title, color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(text = "Company: ${job.company}", color = SlateMuted, fontSize = 12.sp)
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Flag Reason: User reported as fraud / low score (${job.confidenceScore}%)",
+                                        color = CoralRed,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                                        TextButton(
+                                            onClick = {
+                                                viewModel.deleteJob(job.id)
+                                                Toast.makeText(context, "Listing permanently deleted.", Toast.LENGTH_SHORT).show()
+                                            }
+                                        ) {
+                                            Text("Approve Delete", color = CoralRed, fontSize = 11.sp)
+                                        }
                                     }
-                                ) {
-                                    Text("Approve Delete", color = CoralRed, fontSize = 11.sp)
                                 }
                             }
                         }

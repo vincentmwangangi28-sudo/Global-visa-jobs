@@ -2,11 +2,13 @@ package com.example.network
 
 import android.util.Log
 import com.example.BuildConfig
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.Types
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONObject
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
@@ -30,6 +32,14 @@ object AhrefsApiClient {
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
+
+    private val moshi: Moshi = Moshi.Builder()
+        .addLast(KotlinJsonAdapterFactory())
+        .build()
+
+    private val mapAdapter = moshi.adapter<Map<String, Any?>>(
+        Types.newParameterizedType(Map::class.java, String::class.java, Any::class.java)
+    )
 
     data class AhrefsAiResponsesCount(
         val allPlatforms: Int = 0,
@@ -65,6 +75,14 @@ object AhrefsApiClient {
         ) : AiResponsesFetchState()
     }
 
+    private fun safeLogInfo(msg: String) {
+        runCatching { Log.i(TAG, msg) }
+    }
+
+    private fun safeLogError(msg: String, tr: Throwable? = null) {
+        runCatching { Log.e(TAG, msg, tr) }
+    }
+
     fun buildAiResponsesEndpointUrl(target: String = DEFAULT_TARGET): String {
         val cleanTarget = target.trim().ifEmpty { DEFAULT_TARGET }
         val encodedSelect = URLEncoder.encode(AI_RESPONSES_SELECT_FIELDS, StandardCharsets.UTF_8.name())
@@ -79,28 +97,29 @@ object AhrefsApiClient {
 
     /**
      * Parses Ahrefs v3 /site-explorer/ai-responses-count JSON payload cleanly.
-     * Supports direct root fields or nested `metrics` / `ai_responses_count` wrapper objects.
+     * Supports direct root fields or nested `metrics` / `ai_responses_count` / `data` wrapper objects.
      */
+    @Suppress("UNCHECKED_CAST")
     fun parseAiResponsesJson(rawJson: String): AhrefsAiResponsesCount {
-        val root = JSONObject(rawJson)
-        val payload = when {
-            root.has("metrics") && root.optJSONObject("metrics") != null -> root.getJSONObject("metrics")
-            root.has("ai_responses_count") && root.optJSONObject("ai_responses_count") != null ->
-                root.getJSONObject("ai_responses_count")
-            root.has("data") && root.optJSONObject("data") != null -> root.getJSONObject("data")
-            else -> root
-        }
+        val root = mapAdapter.fromJson(rawJson).orEmpty()
+        val payload = (root["metrics"] as? Map<String, Any?>)
+            ?: (root["ai_responses_count"] as? Map<String, Any?>)
+            ?: (root["data"] as? Map<String, Any?>)
+            ?: root
+
+        fun intOf(key: String): Int = (payload[key] as? Number)?.toInt() ?: 0
+
         return AhrefsAiResponsesCount(
-            allPlatforms = payload.optInt("all_platforms", 0),
-            chatgpt = payload.optInt("chatgpt", 0),
-            googleAiOverviews = payload.optInt("google_ai_overviews", 0),
-            googleAiOverviewsKeywords = payload.optInt("google_ai_overviews_keywords", 0),
-            googleAiMode = payload.optInt("google_ai_mode", 0),
-            googleAiModeKeywords = payload.optInt("google_ai_mode_keywords", 0),
-            gemini = payload.optInt("gemini", 0),
-            perplexity = payload.optInt("perplexity", 0),
-            copilot = payload.optInt("copilot", 0),
-            grok = payload.optInt("grok", 0)
+            allPlatforms = intOf("all_platforms"),
+            chatgpt = intOf("chatgpt"),
+            googleAiOverviews = intOf("google_ai_overviews"),
+            googleAiOverviewsKeywords = intOf("google_ai_overviews_keywords"),
+            googleAiMode = intOf("google_ai_mode"),
+            googleAiModeKeywords = intOf("google_ai_mode_keywords"),
+            gemini = intOf("gemini"),
+            perplexity = intOf("perplexity"),
+            copilot = intOf("copilot"),
+            grok = intOf("grok")
         )
     }
 
@@ -113,7 +132,7 @@ object AhrefsApiClient {
         val apiKey = (apiKeyOverride ?: BuildConfig.AHREFS_API_KEY).trim()
 
         if (!isApiKeyConfigured(apiKey)) {
-            Log.i(TAG, "AHREFS_API_KEY is not configured in Secrets.")
+            safeLogInfo("AHREFS_API_KEY is not configured in Secrets.")
             return@withContext AiResponsesFetchState.MissingApiKey(
                 target = cleanTarget,
                 endpointUrl = endpointUrl
@@ -132,8 +151,9 @@ object AhrefsApiClient {
                 val body = response.body?.string().orEmpty()
                 if (!response.isSuccessful) {
                     val parsedError = runCatching {
-                        JSONObject(body).optString("error").ifEmpty {
-                            JSONObject(body).optString("message")
+                        val map = mapAdapter.fromJson(body).orEmpty()
+                        (map["error"] as? String).orEmpty().ifEmpty {
+                            (map["message"] as? String).orEmpty()
                         }
                     }.getOrNull().orEmpty()
                     val detail = when (response.code) {
@@ -169,7 +189,7 @@ object AhrefsApiClient {
                 )
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed calling Ahrefs API v3", e)
+            safeLogError("Failed calling Ahrefs API v3", e)
             return@withContext AiResponsesFetchState.Error(
                 target = cleanTarget,
                 endpointUrl = endpointUrl,

@@ -260,6 +260,18 @@ class ExampleUnitTest {
     )
     assertTrue(missingState is com.example.network.AhrefsApiClient.AiResponsesFetchState.MissingApiKey)
   }
+
+  @Test
+  fun testAdminOwnerAccessGateOnlyAllowsVincentMwangangi() {
+    assertEquals("vincentmwangangi28@gmail.com", com.example.ui.ADMIN_OWNER_EMAIL)
+    assertTrue(com.example.ui.isAdminOwner("vincentmwangangi28@gmail.com"))
+    assertTrue(com.example.ui.isAdminOwner("  VincentMwangangi28@GMAIL.COM  "))
+    assertFalse(com.example.ui.isAdminOwner(null))
+    assertFalse(com.example.ui.isAdminOwner(""))
+    assertFalse(com.example.ui.isAdminOwner("candidate@globalvisajobs.website"))
+    assertFalse(com.example.ui.isAdminOwner("vincentmwangangi28@yahoo.com"))
+    assertFalse(com.example.ui.isAdminOwner("other.admin@gmail.com"))
+  }
 }
 
 
