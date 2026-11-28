@@ -475,6 +475,11 @@ fun SeoAuditCenterHub(
             )
         }
 
+        // --- 1.1 Ahrefs API v3 AI Responses & Citations Tracker ---
+        item {
+            AhrefsAiResponsesCard()
+        }
+
         // --- 1A. Ahrefs Site Audit — All 16 Actual Issues (185 Tracked) & Fix with Letaido Engine ---
         item {
             AhrefsSiteAudit16ActualIssuesCard()

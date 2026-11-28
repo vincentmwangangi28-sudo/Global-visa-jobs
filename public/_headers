@@ -22,6 +22,30 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
 
+/favicon.svg
+  Content-Type: image/svg+xml
+  Cache-Control: public, max-age=31536000, immutable
+
+/og-image.svg
+  Content-Type: image/svg+xml
+  Cache-Control: public, max-age=31536000, immutable
+
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/.well-known/security.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/.well-known/assetlinks.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
+/.well-known/webmcp.json
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=86400
+
 /BingSiteAuth.xml
   Content-Type: application/xml; charset=utf-8
   Cache-Control: public, max-age=86400
@@ -41,4 +65,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.svg
   Cache-Control: public, max-age=31536000, immutable

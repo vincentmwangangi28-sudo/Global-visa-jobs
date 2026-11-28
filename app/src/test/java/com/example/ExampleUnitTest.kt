@@ -215,6 +215,51 @@ class ExampleUnitTest {
     assertTrue(securityFix.productionCodePatch.contains("X-Frame-Options"))
     assertTrue(com.example.ui.GOOGLE_ADSENSE_CRAWLER_UNBLOCK_CONFIG.contains("render.yaml"))
   }
+
+  @Test
+  fun testAhrefsApiClientAiResponsesUrlAndParsing() = runBlocking {
+    val url = com.example.network.AhrefsApiClient.buildAiResponsesEndpointUrl("globalvisajobs.website/")
+    assertTrue(url.startsWith("https://api.ahrefs.com/v3/site-explorer/ai-responses-count"))
+    assertTrue(url.contains("chatgpt"))
+    assertTrue(url.contains("google_ai_overviews"))
+    assertTrue(url.contains("google_ai_mode"))
+    assertTrue(url.contains("perplexity"))
+    assertTrue(url.contains("grok"))
+
+    val sampleJson = """
+      {
+        "metrics": {
+          "all_platforms": 42,
+          "chatgpt": 12,
+          "google_ai_overviews": 9,
+          "google_ai_overviews_keywords": 18,
+          "google_ai_mode": 6,
+          "google_ai_mode_keywords": 11,
+          "gemini": 7,
+          "perplexity": 5,
+          "copilot": 2,
+          "grok": 1
+        }
+      }
+    """.trimIndent()
+    val parsed = com.example.network.AhrefsApiClient.parseAiResponsesJson(sampleJson)
+    assertEquals(42, parsed.allPlatforms)
+    assertEquals(12, parsed.chatgpt)
+    assertEquals(9, parsed.googleAiOverviews)
+    assertEquals(18, parsed.googleAiOverviewsKeywords)
+    assertEquals(6, parsed.googleAiMode)
+    assertEquals(11, parsed.googleAiModeKeywords)
+    assertEquals(7, parsed.gemini)
+    assertEquals(5, parsed.perplexity)
+    assertEquals(2, parsed.copilot)
+    assertEquals(1, parsed.grok)
+
+    val missingState = com.example.network.AhrefsApiClient.fetchAiResponsesCount(
+      target = "globalvisajobs.website/",
+      apiKeyOverride = "MY_AHREFS_API_KEY"
+    )
+    assertTrue(missingState is com.example.network.AhrefsApiClient.AiResponsesFetchState.MissingApiKey)
+  }
 }
 
 

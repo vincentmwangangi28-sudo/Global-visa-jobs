@@ -1237,6 +1237,232 @@ fun LighthouseWebVitalsAndAgenticSuiteCard(
                 }
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Internet Domain Appearance, Google SERP Rich Snippet, Social OpenGraph & AI Search Preview
+            var previewChannel by remember { mutableStateOf("GOOGLE_SERP") }
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = NavyDark,
+                border = BorderStroke(1.5.dp, AmberGold.copy(alpha = 0.7f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("domain_appearance_preview_panel")
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Internet Domain Appearance & Rich SERP Preview",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = AmberGold
+                        )
+                        Text(
+                            text = "RICHSNIPPETS + OG READY",
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = EmeraldGreen
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        FilterChip(
+                            selected = previewChannel == "GOOGLE_SERP",
+                            onClick = { previewChannel = "GOOGLE_SERP" },
+                            label = { Text("Google SERP + Sitelinks", fontSize = 10.5.sp, fontWeight = FontWeight.Bold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = EmeraldGreen,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                        FilterChip(
+                            selected = previewChannel == "SOCIAL_OG",
+                            onClick = { previewChannel = "SOCIAL_OG" },
+                            label = { Text("WhatsApp / LinkedIn / X Card", fontSize = 10.5.sp, fontWeight = FontWeight.Bold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = TealCyan,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                        FilterChip(
+                            selected = previewChannel == "AI_SEARCH",
+                            onClick = { previewChannel = "AI_SEARCH" },
+                            label = { Text("ChatGPT / Perplexity / AI Mode", fontSize = 10.5.sp, fontWeight = FontWeight.Bold) },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = AmberGold,
+                                selectedLabelColor = Color.White
+                            )
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = Color(0xFF090D16),
+                        border = BorderStroke(1.dp, NavyLight),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            when (previewChannel) {
+                                "SOCIAL_OG" -> {
+                                    Text(
+                                        text = "1200×630 OpenGraph & Twitter Large Card (/og-image.svg)",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TealCyan
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = Color(0xFF064E3B).copy(alpha = 0.35f),
+                                        border = BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.5f)),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(modifier = Modifier.padding(10.dp)) {
+                                            Text(
+                                                text = "✓ OFFICIAL 2026 GOVERNMENT SPONSOR REGISTRY",
+                                                fontSize = 9.5.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = EmeraldGreen
+                                            )
+                                            Text(
+                                                text = "Global Visa Jobs 2026 — Verified Visa Sponsorship & Relocation",
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.ExtraBold,
+                                                color = WhiteActive
+                                            )
+                                            Text(
+                                                text = "UK Tier-2 CoS • Canada LMIA • Germany EU Blue Card • US H-1B • 47 Kenya Counties",
+                                                fontSize = 11.sp,
+                                                color = SlateMuted
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Text(
+                                        text = "globalvisajobs.website • Verified Visa Sponsorship Jobs 2026 | Global Visa Jobs",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WhiteActive
+                                    )
+                                }
+                                "AI_SEARCH" -> {
+                                    Text(
+                                        text = "AI Citation Card (/llms.txt + /.well-known/webmcp.json + FAQPage Schema)",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AmberGold
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Source cited by ChatGPT Search, Perplexity, Gemini & Google AI Overviews:\n" +
+                                            "• UK Skilled Worker Visa: 70 pts minimum (£38,700 general / £29,000 Health & Care)\n" +
+                                            "• Germany EU Blue Card: €45,300 standard / €41,041.80 STEM & IT bottleneck threshold\n" +
+                                            "• Canada Global Talent Stream: 10-business-day LMIA work permit processing\n" +
+                                            "• WebMCP Agent Tools: search_sponsored_jobs, verify_employer_sponsor_license",
+                                        fontSize = 11.sp,
+                                        color = WhiteActive,
+                                        lineHeight = 15.5.sp
+                                    )
+                                }
+                                else -> {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(22.dp)
+                                                .background(EmeraldGreen.copy(alpha = 0.2f), CircleShape),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text("🌐", fontSize = 12.sp)
+                                        }
+                                        Spacer(modifier = Modifier.width(8.dp))
+                                        Column {
+                                            Text(
+                                                text = "Global Visa Jobs",
+                                                fontSize = 11.5.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = WhiteActive
+                                            )
+                                            Text(
+                                                text = "https://globalvisajobs.website › Verified Visa Sponsorship Jobs 2026",
+                                                fontSize = 10.sp,
+                                                color = SlateMuted
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Verified Visa Sponsorship Jobs 2026 | Global Visa Jobs",
+                                        fontSize = 13.5.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color(0xFF60A5FA)
+                                    )
+                                    Text(
+                                        text = "★★★★★ Rating: 4.9 · 1,280 reviews · Free · In stock",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AmberGold
+                                    )
+                                    Text(
+                                        text = "Search verified visa sponsorship jobs & local county careers across 30+ countries and all 47 Kenyan Counties. UK Tier-2 CoS, Canada LMIA, Germany EU Blue Card & US H-1B.",
+                                        fontSize = 11.sp,
+                                        color = SlateMuted,
+                                        lineHeight = 15.sp
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Sitelinks: UK Skilled Worker Jobs · 2026 Points Calculator · Sponsor Registry · Relocation Cost",
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = TealCyan
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Button(
+                        onClick = {
+                            val indexNowPing = "https://api.indexnow.org/indexnow?url=https://globalvisajobs.website/&key=krdzcjx72xyxb42f89acj9md87fem8yt"
+                            clipboardManager.setText(AnnotatedString(indexNowPing))
+                            Toast.makeText(context, "Copied IndexNow Instant Search Engine Ping URL!", Toast.LENGTH_SHORT).show()
+                        },
+                        shape = RoundedCornerShape(8.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AmberGold),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(40.dp)
+                            .testTag("btn_copy_indexnow_ping")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RocketLaunch,
+                            contentDescription = "Copy IndexNow Instant Ping URL",
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Copy IndexNow Instant Bing/Yandex/Naver Ping URL",
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(14.dp))
 
             // Core Web Vitals Metrics Comparison Bar (FCP, LCP, TBT, CLS, SI)

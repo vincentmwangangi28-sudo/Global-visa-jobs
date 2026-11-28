@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Global Visa Jobs 2026 — Verified International Visa Sponsorship &amp; 47 Kenya County Careers">
+  <title>Global Visa Jobs 2026 | Verified Visa Sponsorship Jobs &amp; Relocation Hub</title>
+  <defs>
+    <linearGradient id="heroBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="55%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#064E3B"/>
+    </linearGradient>
+    <linearGradient id="badgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#heroBg)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="28" fill="none" stroke="#34D399" stroke-width="3" stroke-opacity="0.35"/>
+  <!-- Top Verified Pill -->
+  <rect x="72" y="68" width="490" height="46" rx="23" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+  <text x="98" y="98" fill="#A7F3D0" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700">✓ OFFICIAL 2026 GOVERNMENT SPONSOR REGISTRY</text>
+  <!-- Main Headline -->
+  <text x="72" y="195" fill="#FFFFFF" font-family="system-ui, -apple-system, sans-serif" font-size="64" font-weight="800">Global Visa Jobs 2026</text>
+  <text x="72" y="268" fill="#34D399" font-family="system-ui, -apple-system, sans-serif" font-size="40" font-weight="700">Verified Visa Sponsorship &amp; Relocation Directory</text>
+  <!-- Subtitle -->
+  <text x="72" y="335" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="26" font-weight="500">UK Tier-2 CoS • Canada LMIA • Germany EU Blue Card • US H-1B • 47 Kenya Counties</text>
+  <!-- Feature Badges -->
+  <rect x="72" y="385" width="245" height="64" rx="14" fill="#1E293B" stroke="#38BDF8" stroke-width="2"/>
+  <text x="96" y="425" fill="#38BDF8" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">✈️ Flights &amp; Housing</text>
+  <rect x="335" y="385" width="265" height="64" rx="14" fill="#1E293B" stroke="#34D399" stroke-width="2"/>
+  <text x="358" y="425" fill="#34D399" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">🛡️ Scam-Free Audited</text>
+  <rect x="618" y="385" width="280" height="64" rx="14" fill="#1E293B" stroke="#FDE047" stroke-width="2"/>
+  <text x="642" y="425" fill="#FDE047" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">📊 98.4% CoS Approval</text>
+  <!-- Footer Domain Bar -->
+  <rect x="72" y="495" width="1056" height="68" rx="16" fill="#090D16" stroke="#334155" stroke-width="2"/>
+  <text x="102" y="538" fill="#FFFFFF" font-family="monospace" font-size="26" font-weight="700">https://globalvisajobs.website</text>
+  <text x="740" y="538" fill="#34D399" font-family="system-ui, -apple-system, sans-serif" font-size="24" font-weight="700">★ 4.9/5 (1,280 Verified Reviews)</text>
+</svg>

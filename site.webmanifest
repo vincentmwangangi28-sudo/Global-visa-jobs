@@ -1,0 +1,46 @@
+{
+  "name": "Global Visa Jobs — Verified Visa Sponsorship & County Careers",
+  "short_name": "Global Visa Jobs",
+  "description": "Search verified international visa sponsorship jobs (UK Tier-2 CoS, Canada LMIA, Germany EU Blue Card, US H-1B) and Kenya 47 County Public Service Board vacancies.",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A0F1A",
+  "theme_color": "#0A0F1A",
+  "categories": ["business", "employment", "finance", "travel"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Search Verified Visa Jobs",
+      "short_name": "Search Jobs",
+      "description": "Browse audited international visa-sponsored vacancies",
+      "url": "/#jobs"
+    },
+    {
+      "name": "Visa Points Calculator",
+      "short_name": "Points Calc",
+      "description": "Calculate UK Skilled Worker, Canada CRS & EU Blue Card points",
+      "url": "/#points"
+    },
+    {
+      "name": "Official Sponsor Registry",
+      "short_name": "Sponsors",
+      "description": "Verify licensed UK Home Office & Canada LMIA sponsors",
+      "url": "/#sponsors"
+    },
+    {
+      "name": "Relocation Cost Calculator",
+      "short_name": "Relocation",
+      "description": "Estimate flights, housing stipends & IHS visa surcharges",
+      "url": "/#relocation"
+    }
+  ]
+}
