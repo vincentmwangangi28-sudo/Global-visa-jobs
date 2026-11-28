@@ -329,6 +329,27 @@ class ExampleUnitTest {
     val yaml = com.example.automation.AutomationCronHelpers.renderGitHubActionsCronYaml("0 */6 * * *")
     assertTrue(yaml.contains("cron: '0 */6 * * *'"))
     assertTrue(yaml.contains("sitemap.xml"))
+    assertTrue(yaml.contains("RENDER_DEPLOY_HOOK_URL"))
+  }
+
+  @Test
+  fun testRenderDeployClientValidationAndParsing() = runBlocking {
+    val validSampleHook = "https://api.render.com/deploy/srv-sample123456?key=sampleDummyKey"
+    assertTrue(com.example.network.RenderDeployClient.isValidRenderDeployHookUrl(validSampleHook))
+    assertEquals("srv-sample123456", com.example.network.RenderDeployClient.extractServiceId(validSampleHook))
+
+    assertFalse(com.example.network.RenderDeployClient.isValidRenderDeployHookUrl("MY_RENDER_DEPLOY_HOOK_URL"))
+    assertFalse(com.example.network.RenderDeployClient.isValidRenderDeployHookUrl("http://api.render.com/deploy/srv-sample123456?key=abc"))
+    assertFalse(com.example.network.RenderDeployClient.isValidRenderDeployHookUrl("https://evil.example.com/deploy/srv-sample123456?key=abc"))
+    assertFalse(com.example.network.RenderDeployClient.isValidRenderDeployHookUrl("https://api.render.com/deploy/srv-sample123456"))
+
+    assertEquals(
+      "dep-abc123",
+      com.example.network.RenderDeployClient.parseDeployIdFromJson("""{"deploy":{"id":"dep-abc123"}}""")
+    )
+
+    val missingState = com.example.network.RenderDeployClient.triggerDeploy("MY_RENDER_DEPLOY_HOOK_URL")
+    assertTrue(missingState is com.example.network.RenderDeployClient.DeployTriggerState.MissingHookUrl)
   }
 }
 

@@ -13,6 +13,7 @@ import com.example.network.GeminiApiClient
 import com.example.network.JobVerificationResult
 import com.example.network.LinkedInJobCountResult
 import com.example.network.RapidApiClient
+import com.example.network.RenderDeployClient
 import com.example.network.ParsedResumeResult
 import com.example.network.ResumeGapAnalysisResult
 import com.example.util.SavedJobsPdfExporter
@@ -216,6 +217,11 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
     private val _automationStatusMessage = MutableStateFlow<String?>(null)
     val automationStatusMessage: StateFlow<String?> = _automationStatusMessage.asStateFlow()
 
+    private val _renderDeployState = MutableStateFlow<RenderDeployClient.DeployTriggerState>(
+        RenderDeployClient.DeployTriggerState.Idle
+    )
+    val renderDeployState: StateFlow<RenderDeployClient.DeployTriggerState> = _renderDeployState.asStateFlow()
+
     init {
         viewModelScope.launch {
             repository.initializeWithDefaultJobs()
@@ -308,6 +314,30 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
         AutomationCronStore.clearLogs(getApplication())
         refreshAutomationState()
         _automationStatusMessage.value = "Cron execution history cleared."
+    }
+
+    fun triggerRenderProductionDeploy() {
+        if (!isAdminOwnerAuthenticated.value) {
+            _automationStatusMessage.value = "Owner sign-in ($ADMIN_OWNER_EMAIL) required to trigger Render deploys."
+            return
+        }
+        if (_renderDeployState.value is RenderDeployClient.DeployTriggerState.Triggering) return
+        viewModelScope.launch {
+            _renderDeployState.value = RenderDeployClient.DeployTriggerState.Triggering
+            val result = RenderDeployClient.triggerDeploy()
+            _renderDeployState.value = result
+            _automationStatusMessage.value = when (result) {
+                is RenderDeployClient.DeployTriggerState.Success ->
+                    "Render deploy queued for ${result.serviceId} at ${result.triggeredAt}."
+                is RenderDeployClient.DeployTriggerState.MissingHookUrl ->
+                    "Configure RENDER_DEPLOY_HOOK_URL in the Secrets panel to trigger Render deploys."
+                is RenderDeployClient.DeployTriggerState.InvalidHookUrl ->
+                    result.reason
+                is RenderDeployClient.DeployTriggerState.Error ->
+                    result.message
+                else -> null
+            }
+        }
     }
 
     fun setAppMode(mode: String) {

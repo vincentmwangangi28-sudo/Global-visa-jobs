@@ -10,6 +10,10 @@ on:
         description: 'Ping IndexNow search engines after refresh'
         required: false
         default: 'true'
+      trigger_render_deploy:
+        description: 'Trigger Render production deploy hook after refresh'
+        required: false
+        default: 'true'
 
 permissions:
   contents: write
@@ -42,7 +46,7 @@ jobs:
           grep -q '"@type": "JobPosting"' index.html
           grep -q 'global-visa-jobs' render.yaml
 
-      - name: Commit Updated Sitemap & Trigger Render Auto-Deploy
+      - name: Commit Updated Sitemap & Sync Repository
         run: |
           git config user.name "gvj-cron-bot"
           git config user.email "vincentmwangangi28@gmail.com"
@@ -52,6 +56,18 @@ jobs:
             git push
           else
             echo "Sitemap already up to date for today."
+          fi
+
+      - name: Trigger Render Production Deploy Hook
+        if: ${{ github.event.inputs.trigger_render_deploy != 'false' }}
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$RENDER_DEPLOY_HOOK_URL" ]; then
+            curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL" -o /dev/null
+            echo "Render production deploy hook triggered successfully."
+          else
+            echo "RENDER_DEPLOY_HOOK_URL GitHub secret not set; relying on Render Git auto-deploy."
           fi
 
       - name: Notify IndexNow (Bing / Yandex / Search Engines)

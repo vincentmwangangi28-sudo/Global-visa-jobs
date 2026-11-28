@@ -158,11 +158,16 @@ object AutomationCronHelpers {
                   TODAY=${'$'}(date -u +%Y-%m-%d)
                   sed -i "s|<lastmod>.*</lastmod>|<lastmod>${'$'}TODAY</lastmod>|g" sitemap.xml public/sitemap.xml
                   diff -u index.html public/index.html
-              - name: Commit & Trigger Render Deploy
+              - name: Commit Updated Sitemap
                 run: |
-                  git config user.name "gvj-automation-bot"
+                  git config user.name "gvj-cron-bot"
                   git config user.email "vincentmwangangi28@gmail.com"
                   git diff --quiet || (git add sitemap.xml public/sitemap.xml && git commit -m "chore(cron): refresh sitemap" && git push)
+              - name: Trigger Render Deploy Hook
+                env:
+                  RENDER_DEPLOY_HOOK_URL: ${'$'}{{ secrets.RENDER_DEPLOY_HOOK_URL }}
+                run: |
+                  [ -n "${'$'}RENDER_DEPLOY_HOOK_URL" ] && curl -fsS -X POST "${'$'}RENDER_DEPLOY_HOOK_URL" -o /dev/null || true
     """.trimIndent()
 }
 

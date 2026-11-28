@@ -84,6 +84,7 @@ fun AutomationCronCenterSection(
     val cronLogs by viewModel.cronLogs.collectAsStateWithLifecycle()
     val runningCronId by viewModel.runningCronId.collectAsStateWithLifecycle()
     val statusBanner by viewModel.automationStatusMessage.collectAsStateWithLifecycle()
+    val renderDeployState by viewModel.renderDeployState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     val visibleCrons = remember(cronJobs, includeAdminCrons) {
@@ -235,7 +236,11 @@ fun AutomationCronCenterSection(
 
         // Cloud & GitHub Actions Cron Blueprint (Owner / Admin View)
         if (showCloudWorkflowCard) {
-            CloudCronBlueprintCard(context = context)
+            CloudCronBlueprintCard(
+                context = context,
+                deployState = renderDeployState,
+                onTriggerDeploy = { viewModel.triggerRenderProductionDeploy() }
+            )
         }
 
         // Recent Execution History Logs
@@ -657,9 +662,14 @@ private fun CronLogRow(entry: CronExecutionLog) {
 }
 
 @Composable
-private fun CloudCronBlueprintCard(context: Context) {
+private fun CloudCronBlueprintCard(
+    context: Context,
+    deployState: com.example.network.RenderDeployClient.DeployTriggerState,
+    onTriggerDeploy: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     val yaml = remember { AutomationCronHelpers.renderGitHubActionsCronYaml("0 */6 * * *") }
+    val isTriggering = deployState is com.example.network.RenderDeployClient.DeployTriggerState.Triggering
 
     Card(
         colors = CardDefaults.cardColors(containerColor = NavyMedium),
@@ -693,13 +703,99 @@ private fun CloudCronBlueprintCard(context: Context) {
             }
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Automatically refreshes sitemap.xml timestamps, verifies public/index.html parity, and triggers Render auto-deploys for globalvisajobs.website every 6 hours.",
+                text = "Automatically refreshes sitemap.xml timestamps, verifies public/index.html parity, and triggers Render production deploys for globalvisajobs.website.",
                 color = SlateMuted,
                 fontSize = 12.sp,
                 lineHeight = 16.5.sp
             )
+
+            when (deployState) {
+                is com.example.network.RenderDeployClient.DeployTriggerState.Success -> {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = buildString {
+                            append("Render deploy queued for ${deployState.serviceId} at ${deployState.triggeredAt}")
+                            deployState.deployId?.let { append(" (ID: $it)") }
+                        },
+                        color = EmeraldGreen,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(EmeraldGreen.copy(alpha = 0.12f))
+                            .border(1.dp, EmeraldGreen.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                    )
+                }
+                is com.example.network.RenderDeployClient.DeployTriggerState.MissingHookUrl -> {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Add RENDER_DEPLOY_HOOK_URL in the Secrets panel (and GitHub repository secrets) to trigger Render deploys directly.",
+                        color = AmberGold,
+                        fontSize = 11.5.sp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(AmberGold.copy(alpha = 0.12f))
+                            .border(1.dp, AmberGold.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                    )
+                }
+                is com.example.network.RenderDeployClient.DeployTriggerState.InvalidHookUrl -> {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = deployState.reason,
+                        color = CoralRed,
+                        fontSize = 11.5.sp
+                    )
+                }
+                is com.example.network.RenderDeployClient.DeployTriggerState.Error -> {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = deployState.message,
+                        color = CoralRed,
+                        fontSize = 11.5.sp
+                    )
+                }
+                else -> {}
+            }
+
             Spacer(modifier = Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = onTriggerDeploy,
+                    enabled = !isTriggering,
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("trigger_render_deploy_button")
+                ) {
+                    if (isTriggering) {
+                        CircularProgressIndicator(
+                            color = NavyDark,
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Deploying...", color = NavyDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Deploy globalvisajobs.website on Render",
+                            tint = NavyDark,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Deploy Render", color = NavyDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
                 OutlinedButton(
                     onClick = { expanded = !expanded },
                     border = BorderStroke(1.dp, TealCyan),
@@ -707,30 +803,30 @@ private fun CloudCronBlueprintCard(context: Context) {
                     modifier = Modifier.height(48.dp)
                 ) {
                     Text(
-                        text = if (expanded) "Hide YAML" else "Inspect Cron YAML",
+                        text = if (expanded) "Hide YAML" else "Inspect YAML",
                         color = TealCyan,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
-                Button(
+                OutlinedButton(
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         clipboard.setPrimaryClip(ClipData.newPlainText("cron-jobs-refresh.yml", yaml))
                         Toast.makeText(context, "Cron workflow YAML copied to clipboard.", Toast.LENGTH_SHORT).show()
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = TealCyan),
+                    border = BorderStroke(1.dp, TealCyan.copy(alpha = 0.6f)),
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = "Copy Cron YAML",
-                        tint = NavyDark,
+                        tint = TealCyan,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Copy YAML", color = NavyDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Copy YAML", color = TealCyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
             if (expanded) {
