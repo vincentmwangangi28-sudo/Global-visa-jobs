@@ -258,8 +258,8 @@ object RealTimeMobilityRepository {
             messageText = "Just received my CoS from DeepMind in London! Process took 8 days total with priority service. Happy to answer any questions about the tech interview rounds!"
         ),
         LiveCommunityMessage(
-            senderName = "VisaGo AI Advisor",
-            senderCountryFlag = "🤖",
+            senderName = "VisaGo Compliance Desk",
+            senderCountryFlag = "🛡️",
             targetCountry = "Global",
             visaTrack = "Immigration Compliance",
             messageText = "Tip for UK applicants: Ensure your Certificate of Sponsorship (CoS) has the correct SOC code (e.g. 2136 for Programmers). The minimum salary threshold is £38,700 for standard route, or £30,960 for New Entrants.",
@@ -484,11 +484,11 @@ fun RealTimeMobilityHub(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 val sections = listOf(
-                    Triple("LiveRadar", "📡 Sponsorship Radar", Color(0xFFFF5252)),
-                    Triple("EmbassySlots", "🏛️ Embassy Slot Sniper", TealCyan),
-                    Triple("LiveFX", "💱 Real-Time FX Ticker", EmeraldGreen),
-                    Triple("CommunityChat", "💬 Live Relocation Lounge", Color(0xFFCE93D8)),
-                    Triple("Telemetry", "⚡ Status Telemetry", Color(0xFFFFB74D))
+                    Triple("LiveRadar", "Sponsorship Radar", Color(0xFF9F1239)),
+                    Triple("EmbassySlots", "Embassy Slot Radar", TealCyan),
+                    Triple("LiveFX", "Real-Time FX Ticker", EmeraldGreen),
+                    Triple("CommunityChat", "Relocation Lounge", TealCyan),
+                    Triple("Telemetry", "Status Telemetry", AmberGold)
                 )
 
                 items(sections) { (key, label, accentColor) ->
@@ -532,7 +532,7 @@ fun RealTimeMobilityHub(
                         lastAlert = lastSlotAlertMessage,
                         onTriggerInstantCheck = {
                             coroutineScope.launch {
-                                lastSlotAlertMessage = "⚡ Checked 14 consulates: New priority slot open in Nairobi & London VFS!"
+                                lastSlotAlertMessage = "Checked 14 consulates: New priority slot open in Nairobi & London VFS!"
                                 delay(6000)
                                 lastSlotAlertMessage = null
                             }
@@ -567,8 +567,8 @@ fun RealTimeMobilityHub(
                                     isAdvisorTyping = false
                                     chatMessages.add(
                                         LiveCommunityMessage(
-                                            senderName = "VisaGo AI Legal Agent",
-                                            senderCountryFlag = "🤖",
+                                            senderName = "VisaGo Immigration Desk",
+                                            senderCountryFlag = "🛡️",
                                             targetCountry = "Global",
                                             visaTrack = "Official Guidelines",
                                             messageText = "Great query! For '${text.take(30)}...', always verify that the employer holds an active A-rated sponsor license before signing. You can check the Official Sponsor Registry tab for 5-year filing history.",
@@ -1111,7 +1111,7 @@ fun LiveRelocationChatSection(
                     ) {
                         CircularProgressIndicator(modifier = Modifier.size(12.dp), strokeWidth = 2.dp, color = TealCyan)
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("VisaGo AI Immigration Agent is typing...", color = TealCyan, fontSize = 10.sp)
+                        Text("VisaGo Immigration Advisor is replying...", color = TealCyan, fontSize = 10.sp)
                     }
                 }
             }
@@ -1127,7 +1127,7 @@ fun LiveRelocationChatSection(
             OutlinedTextField(
                 value = currentInput,
                 onValueChange = onInputChange,
-                placeholder = { Text("Ask relocation community or AI...", color = SlateMuted, fontSize = 12.sp) },
+                placeholder = { Text("Ask relocation community or advisor...", color = SlateMuted, fontSize = 12.sp) },
                 modifier = Modifier.weight(1f),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = WhiteActive,
@@ -1248,12 +1248,12 @@ fun LiveRadarTopTickerBanner(
 ) {
     val liveItems = remember {
         listOf(
-            "🔴 LIVE: DeepMind London posted Staff AI Researcher with Tier 2 CoS",
-            "⚡ 2 VFS Nairobi priority slots opened for UK Skilled Worker",
-            "💱 GBP/KES live rate reached 172.45 (+0.28%)",
-            "🇨🇦 Shopify Toronto approved 3 Global Talent Stream LMIA exemptions",
-            "🇩🇪 Berlin Foreigners Authority (LEA) issued 14-day Blue Card (§18g)",
-            "🟢 164 Expats online in the Live Relocation Lounge"
+            "LIVE: DeepMind London posted Staff Researcher with Tier 2 CoS",
+            "2 VFS Nairobi priority slots opened for UK Skilled Worker",
+            "GBP/KES live rate reached 172.45 (+0.28%)",
+            "Shopify Toronto approved 3 Global Talent Stream LMIA exemptions",
+            "Berlin Foreigners Authority (LEA) issued 14-day Blue Card (§18g)",
+            "164 Expats online in the Relocation Lounge"
         )
     }
 

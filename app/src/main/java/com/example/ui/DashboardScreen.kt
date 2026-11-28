@@ -1,6 +1,7 @@
 package com.example.ui
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -43,6 +44,8 @@ import com.example.ui.theme.*
 @Composable
 fun DashboardScreen(viewModel: JobViewModel) {
     var activeTab by remember { mutableStateOf("Discover") }
+    var enteredFromTools by remember { mutableStateOf(false) }
+    var showGlobalDossierFromTools by remember { mutableStateOf(false) }
     var showNotificationHub by remember { mutableStateOf(false) }
     var showDownloadAppDialog by remember { mutableStateOf(false) }
     val appMode by viewModel.appMode.collectAsStateWithLifecycle()
@@ -63,6 +66,13 @@ fun DashboardScreen(viewModel: JobViewModel) {
 
     if (showDownloadAppDialog) {
         DownloadAppDialog(onDismiss = { showDownloadAppDialog = false })
+    }
+
+    if (showGlobalDossierFromTools) {
+        ExportVisaDossierDialog(
+            viewModel = viewModel,
+            onDismiss = { showGlobalDossierFromTools = false }
+        )
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -255,29 +265,31 @@ fun DashboardScreen(viewModel: JobViewModel) {
             },
             bottomBar = {
                 if (!isWideScreen) {
+                    val toolSubRoutes = setOf(
+                        "Radar", "Sponsors", "Mentors", "Interview",
+                        "Family", "Reviews", "Remittance", "Salaries"
+                    )
                     NavigationBar(
                         containerColor = NavyMedium,
                         tonalElevation = 2.dp
                     ) {
-                        val tabs = buildList {
-                            add(Triple("Discover", Icons.Default.Search, "Discover"))
-                            if (isVincentAdmin) {
-                                add(Triple("SEO", Icons.Default.QueryStats, "Admin SEO"))
-                            }
-                            add(Triple("Radar", Icons.Default.Sensors, "Live"))
-                            add(Triple("Sponsors", Icons.Default.Verified, "Sponsors"))
-                            add(Triple("Mentors", Icons.Default.Groups, "Mentors"))
-                            add(Triple("Interview", Icons.Default.RecordVoiceOver, "Interview"))
-                            add(Triple("Family", Icons.Default.FamilyRestroom, "Family"))
-                            add(Triple("Reviews", Icons.Default.RateReview, "Reviews"))
-                            add(Triple("Remittance", Icons.Default.CurrencyExchange, "Remit"))
-                            add(Triple("Enterprise", Icons.Default.Settings, "Enterprise"))
-                        }
+                        val tabs = listOf(
+                            Triple("Discover", Icons.Default.Search, "Jobs"),
+                            Triple("Match", Icons.Default.Person, "Match"),
+                            Triple("Pathways", Icons.Default.Public, "Visas"),
+                            Triple("Tools", Icons.Default.Build, "Tools"),
+                            Triple("Enterprise", Icons.Default.Settings, "More")
+                        )
                         tabs.forEach { (tag, icon, label) ->
-                            val isSelected = activeTab == tag
+                            val isSelected = activeTab == tag ||
+                                (tag == "Tools" && activeTab in toolSubRoutes) ||
+                                (tag == "Match" && activeTab == "Profile")
                             NavigationBarItem(
                                 selected = isSelected,
-                                onClick = { activeTab = tag },
+                                onClick = {
+                                    enteredFromTools = false
+                                    activeTab = tag
+                                },
                                 icon = {
                                     Icon(
                                         imageVector = icon,
@@ -289,7 +301,7 @@ fun DashboardScreen(viewModel: JobViewModel) {
                                     Text(
                                         text = label,
                                         color = if (isSelected) EmeraldGreen else SlateMuted,
-                                        fontSize = 10.sp,
+                                        fontSize = 11.sp,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         maxLines = 1
                                     )
@@ -313,111 +325,185 @@ fun DashboardScreen(viewModel: JobViewModel) {
                     NavigationRail(
                         containerColor = NavyDark,
                         header = {
-                            Spacer(modifier = Modifier.height(16.dp))
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
                     ) {
-                        val tabs = buildList {
-                            add(Triple("Discover", Icons.Default.Search, "Discover"))
-                            if (isVincentAdmin) {
-                                add(Triple("SEO", Icons.Default.QueryStats, "Admin SEO"))
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            val tabs = buildList {
+                                add(Triple("Discover", Icons.Default.Search, "Jobs"))
+                                add(Triple("Tools", Icons.Default.Build, "Suite"))
+                                if (isVincentAdmin) {
+                                    add(Triple("SEO", Icons.Default.QueryStats, "Admin SEO"))
+                                }
+                                add(Triple("Radar", Icons.Default.Sensors, "Live Radar"))
+                                add(Triple("Sponsors", Icons.Default.Verified, "Sponsors"))
+                                add(Triple("Mentors", Icons.Default.Groups, "Mentors"))
+                                add(Triple("Interview", Icons.Default.RecordVoiceOver, "Consular"))
+                                add(Triple("Family", Icons.Default.FamilyRestroom, "Family"))
+                                add(Triple("Reviews", Icons.Default.RateReview, "Reviews"))
+                                add(Triple("Remittance", Icons.Default.CurrencyExchange, "Remit & Tax"))
+                                add(Triple("Match", Icons.Default.Person, "Match"))
+                                add(Triple("Salaries", Icons.Default.Star, "Salaries"))
+                                add(Triple("Pathways", Icons.Default.Public, "Visas"))
+                                add(Triple("Enterprise", Icons.Default.Settings, "More"))
                             }
-                            add(Triple("Radar", Icons.Default.Sensors, "Live Radar"))
-                            add(Triple("Sponsors", Icons.Default.Verified, "Sponsor Registry"))
-                            add(Triple("Mentors", Icons.Default.Groups, "Expat Mentors"))
-                            add(Triple("Interview", Icons.Default.RecordVoiceOver, "Interview Sim"))
-                            add(Triple("Family", Icons.Default.FamilyRestroom, "Family Rights"))
-                            add(Triple("Reviews", Icons.Default.RateReview, "Relocation Reviews"))
-                            add(Triple("Remittance", Icons.Default.CurrencyExchange, "Tax & Remittance"))
-                            add(Triple("Match", Icons.Default.Person, "Profile Match"))
-                            add(Triple("Salaries", Icons.Default.Star, "Salaries"))
-                            add(Triple("Pathways", Icons.Default.Info, "Visa Paths"))
-                            add(Triple("Enterprise", Icons.Default.Settings, "Enterprise"))
-                        }
-                        tabs.forEach { (tag, icon, label) ->
-                            val isSelected = activeTab == tag
+                            tabs.forEach { (tag, icon, label) ->
+                                val isSelected = activeTab == tag
+                                NavigationRailItem(
+                                    selected = isSelected,
+                                    onClick = { activeTab = tag },
+                                    icon = {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = label,
+                                            tint = if (isSelected) EmeraldGreen else SlateMuted
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = label,
+                                            color = if (isSelected) EmeraldGreen else SlateMuted,
+                                            fontSize = 11.sp
+                                        )
+                                    },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        indicatorColor = NavyMedium,
+                                        selectedIconColor = EmeraldGreen,
+                                        unselectedIconColor = SlateMuted
+                                    )
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
                             NavigationRailItem(
-                                selected = isSelected,
-                                onClick = { activeTab = tag },
+                                selected = false,
+                                onClick = { showDownloadAppDialog = true },
                                 icon = {
                                     Icon(
-                                        imageVector = icon,
-                                        contentDescription = label,
-                                        tint = if (isSelected) EmeraldGreen else SlateMuted
+                                        imageVector = Icons.Default.Share,
+                                        contentDescription = "Download App",
+                                        tint = TealCyan
                                     )
                                 },
                                 label = {
                                     Text(
-                                        text = label,
-                                        color = if (isSelected) EmeraldGreen else SlateMuted,
-                                        fontSize = 11.sp
+                                        text = "Get App",
+                                        color = TealCyan,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold
                                     )
                                 },
                                 colors = NavigationRailItemDefaults.colors(
-                                    indicatorColor = NavyMedium,
-                                    selectedIconColor = EmeraldGreen,
-                                    unselectedIconColor = SlateMuted
+                                    indicatorColor = NavyMedium
                                 )
                             )
+                            Spacer(modifier = Modifier.height(12.dp))
                         }
-
-                        Spacer(modifier = Modifier.weight(1f))
-
-                        NavigationRailItem(
-                            selected = false,
-                            onClick = { showDownloadAppDialog = true },
-                            icon = {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = "Download App",
-                                    tint = TealCyan
-                                )
-                            },
-                            label = {
-                                Text(
-                                    text = "Get App",
-                                    color = TealCyan,
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            },
-                            colors = NavigationRailItemDefaults.colors(
-                                indicatorColor = NavyMedium
-                            )
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
                     }
                     Box(modifier = Modifier.fillMaxHeight().width(1.dp).background(NavyLight))
                 }
 
-                Box(
+                val subRoutesWithBack = setOf(
+                    "Radar", "Sponsors", "Mentors", "Family",
+                    "Interview", "Reviews", "Remittance", "Salaries"
+                )
+
+                Column(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                 ) {
-                    when (activeTab) {
-                        "Discover" -> DiscoverTab(viewModel, isWideScreen, isAdminOwner = isVincentAdmin, onNavigateTab = { activeTab = it })
-                        "SEO" -> AdminDashboard(viewModel, initialSubTab = "SEO", onExitAdmin = {
-                            viewModel.setAppMode("Jobseeker")
-                            activeTab = "Discover"
-                        })
-                        "Radar" -> RealTimeMobilityHub(onNavigateToJobSearch = { companyName ->
-                            viewModel.performLiveScrapeSearch(companyName, "All")
-                            activeTab = "Discover"
-                        })
-                        "Sponsors" -> SponsorRegistryHub(onSelectSponsorForJobs = { companyName ->
-                            viewModel.performLiveScrapeSearch(companyName, "All")
-                            activeTab = "Discover"
-                        })
-                        "Mentors" -> ExpatMentorshipCommunityHub(viewModel)
-                        "Family" -> SpouseDependantAdvisorHub()
-                        "Interview" -> ConsularInterviewSimulatorHub(viewModel)
-                        "Reviews" -> EmployerRelocationReviewsHub()
-                        "Remittance" -> TaxAndRemittanceCalculatorHub()
-                        "Match" -> MatchTab(viewModel, isWideScreen)
-                        "Salaries" -> SalariesTab(viewModel)
-                        "Pathways" -> PathwaysTab(viewModel)
-                        "Enterprise" -> EnterpriseTab(viewModel)
-                        "Profile" -> MatchTab(viewModel, isWideScreen)
+                    if (!isWideScreen && activeTab in subRoutesWithBack) {
+                        BackHandler {
+                            activeTab = if (enteredFromTools) "Tools" else "Discover"
+                        }
+                        Surface(
+                            color = NavyMedium,
+                            border = BorderStroke(1.dp, NavyLight),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        activeTab = if (enteredFromTools) "Tools" else "Discover"
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ArrowBack,
+                                    contentDescription = "Back to Career Tools",
+                                    tint = EmeraldGreen,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = if (enteredFromTools) "Back to Career Tools" else "Back to Jobs",
+                                    color = WhiteActive,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                    ) {
+                        when (activeTab) {
+                            "Discover" -> DiscoverTab(viewModel, isWideScreen, isAdminOwner = isVincentAdmin, onNavigateTab = {
+                                enteredFromTools = false
+                                activeTab = it
+                            })
+                            "Tools" -> CareerToolsHubScreen(
+                                isAdminOwner = isVincentAdmin,
+                                onSelectTool = { toolRoute ->
+                                    enteredFromTools = true
+                                    if (toolRoute == "SEO") {
+                                        viewModel.setAppMode("Admin")
+                                    }
+                                    activeTab = toolRoute
+                                },
+                                onOpenDossier = { showGlobalDossierFromTools = true }
+                            )
+                            "SEO" -> {
+                                if (!isWideScreen) {
+                                    BackHandler {
+                                        viewModel.setAppMode("Jobseeker")
+                                        activeTab = if (enteredFromTools) "Tools" else "Discover"
+                                    }
+                                }
+                                AdminDashboard(viewModel, initialSubTab = "SEO", onExitAdmin = {
+                                    viewModel.setAppMode("Jobseeker")
+                                    activeTab = if (enteredFromTools) "Tools" else "Discover"
+                                })
+                            }
+                            "Radar" -> RealTimeMobilityHub(onNavigateToJobSearch = { companyName ->
+                                viewModel.performLiveScrapeSearch(companyName, "All")
+                                activeTab = "Discover"
+                            })
+                            "Sponsors" -> SponsorRegistryHub(onSelectSponsorForJobs = { companyName ->
+                                viewModel.performLiveScrapeSearch(companyName, "All")
+                                activeTab = "Discover"
+                            })
+                            "Mentors" -> ExpatMentorshipCommunityHub(viewModel)
+                            "Family" -> SpouseDependantAdvisorHub()
+                            "Interview" -> ConsularInterviewSimulatorHub(viewModel)
+                            "Reviews" -> EmployerRelocationReviewsHub()
+                            "Remittance" -> TaxAndRemittanceCalculatorHub()
+                            "Match" -> MatchTab(viewModel, isWideScreen)
+                            "Salaries" -> SalariesTab(viewModel)
+                            "Pathways" -> PathwaysTab(viewModel)
+                            "Enterprise" -> EnterpriseTab(viewModel)
+                            "Profile" -> MatchTab(viewModel, isWideScreen)
+                        }
                     }
                 }
             }
@@ -685,61 +771,49 @@ fun DiscoverTab(
             .fillMaxSize()
             .padding(horizontal = 16.dp)
     ) {
-        // Editorial Hero Header with Warm Ivory & Botanical Emerald Accent
-        Box(
+        // Clean Warm Editorial Hero Header
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            NavyMedium,
-                            EmeraldGreen.copy(alpha = 0.06f)
-                        )
-                    )
-                )
-                .border(1.dp, EmeraldGreen.copy(alpha = 0.25f), RoundedCornerShape(16.dp))
-                .padding(16.dp)
+                .padding(vertical = 8.dp),
+            color = NavyMedium,
+            border = BorderStroke(1.dp, NavyLight),
+            shape = RoundedCornerShape(16.dp)
         ) {
-            Column {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "GLOBAL VISA SPONSORSHIP & COUNTY CAREER DIRECTORY",
-                            color = EmeraldGreen,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 10.sp,
-                            letterSpacing = 0.9.sp
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "Verified International Sponsorship & Local County Jobs",
-                            color = WhiteActive,
-                            fontWeight = FontWeight.ExtraBold,
-                            fontSize = 18.sp
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(EmeraldGreen)
-                            .padding(horizontal = 10.dp, vertical = 5.dp)
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Verified Sponsorship & County Roles",
+                        color = WhiteActive,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        color = EmeraldGreen.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.35f)),
+                        shape = RoundedCornerShape(20.dp)
                     ) {
                         Text(
-                            text = "Top 5 Sites Integrated",
-                            color = NavyMedium,
+                            text = "${filteredJobs.size} Verified Roles",
+                            color = EmeraldGreen,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 10.5.sp
+                            fontSize = 11.sp,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Powered by Relocate.me perks transparency, VanHack skill verification, MyVisaJobs government petition analytics, BrighterMonday Kenya county hubs, and Otta smart curation.",
+                    text = "Licensed UK CoS, EU Blue Card, Canadian LMIA, and 47 Kenyan county career pathways.",
                     color = SlateMuted,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp
+                    fontSize = 12.5.sp,
+                    lineHeight = 18.sp
                 )
             }
         }
@@ -797,7 +871,7 @@ fun DiscoverTab(
                         ) {
                             Icon(Icons.Default.QueryStats, contentDescription = "Admin Ahrefs Site Explorer", tint = AmberGold, modifier = Modifier.size(15.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Admin: Ahrefs Site Explorer & AI Citations", color = AmberGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Admin: Ahrefs Site Explorer & Citations", color = AmberGold, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -2167,7 +2241,7 @@ fun DiscoverTab(
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Try clearing filters or triggering an AI Scrape Search.",
+                                    text = "Try clearing filters or running a Live Registry Search.",
                                     color = SlateMuted,
                                     fontSize = 12.sp,
                                     textAlign = TextAlign.Center
@@ -2259,7 +2333,7 @@ fun DiscoverTab(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "Click 'Details' on any listing to inspect visa eligibility, run the AI Fraud scanner, or view the compatibility analysis here in real-time.",
+                                        text = "Click 'Details' on any listing to inspect visa eligibility, run the Compliance & Scam Audit, or view compatibility analysis here.",
                                         color = SlateMuted,
                                         fontSize = 11.sp,
                                         textAlign = TextAlign.Center,
@@ -2367,7 +2441,7 @@ fun DiscoverTab(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Try clearing filters or triggering an AI Scrape Search.",
+                            text = "Try clearing filters or running a Live Registry Search.",
                             color = SlateMuted,
                             fontSize = 12.sp,
                             textAlign = TextAlign.Center
@@ -2741,7 +2815,7 @@ fun JobListItemCard(
                         .padding(horizontal = 7.dp, vertical = 3.dp)
                 ) {
                     Text(
-                        text = "📊 ${platformMeta.myVisaJobsApprovalRate}",
+                        text = platformMeta.myVisaJobsApprovalRate,
                         color = AmberGold,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
@@ -2784,7 +2858,7 @@ fun JobListItemCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Otta "Why Apply / Culture & Vibe Check" Editorial Strip
+            // Otta "Why Apply" Editorial Callout
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -2794,7 +2868,7 @@ fun JobListItemCard(
                     .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = "✨ ${platformMeta.ottaWhyApply}",
+                    text = platformMeta.ottaWhyApply,
                     color = SlateMuted,
                     fontSize = 11.sp,
                     lineHeight = 15.sp
@@ -3348,7 +3422,7 @@ fun JobDetailContent(
                                     .padding(8.dp)
                             ) {
                                 Text(
-                                    text = "💡 Pro Tip: Paste & parse your actual resume plain text in the 'AI Resume' tab first to get specific, laser-targeted CV text gap matching!",
+                                    text = "Tip: Parse your resume plain text in the 'ATS Resume' tab first to get laser-targeted CV gap matching.",
                                     color = AmberGold,
                                     fontSize = 10.sp,
                                     lineHeight = 13.sp
@@ -3490,7 +3564,7 @@ fun JobDetailContent(
                     } else {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Scan job descriptions for hidden application fees, fake immigration agents, and non-corporate recruitment channels using direct AI intelligence.",
+                            text = "Scan job descriptions for hidden application fees, fake immigration agents, and non-corporate recruitment channels via license verification checks.",
                             color = SlateMuted,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
@@ -3811,7 +3885,7 @@ fun MatchTab(viewModel: JobViewModel, isWideScreen: Boolean = false) {
             Tab(
                 selected = activeSubTab == "AI Matcher",
                 onClick = { activeSubTab = "AI Matcher" },
-                text = { Text("AI Matcher", color = if (activeSubTab == "AI Matcher") EmeraldGreen else SlateMuted, fontSize = 12.sp) }
+                text = { Text("Role Match", color = if (activeSubTab == "AI Matcher") EmeraldGreen else SlateMuted, fontSize = 12.sp) }
             )
             Tab(
                 selected = activeSubTab == "Career Tools",
@@ -3927,7 +4001,7 @@ fun ProfileSubScreen(profile: com.example.data.UserProfileEntity, viewModel: Job
             fontSize = 16.sp
         )
         Text(
-            text = "AI automatically matches you to jobs and rates compatibility based on these criteria.",
+            text = "Automatically matches you to roles and scores compatibility based on these criteria.",
             color = SlateMuted,
             fontSize = 12.sp,
             modifier = Modifier.padding(bottom = 12.dp)
@@ -4345,7 +4419,7 @@ fun ResumeSubScreen(
     // Toggles
     var activeSubMode by remember { mutableStateOf("Editor") } // "Editor" or "Live Preview"
     var activeTemplate by remember { mutableStateOf("ATS Standard") } // "ATS Standard", "Modern Executive", "Creative Tech"
-    var activeSource by remember { mutableStateOf("Structured Resume") } // "Structured Resume" or "AI Tailored CV"
+    var activeSource by remember { mutableStateOf("Structured Resume") } // "Structured Resume" or "Tailored CV"
     var activeAIDocType by remember { mutableStateOf("CV") } // "CV", "Cover Letter", "LinkedIn", "Interview Prep", "Visa Strategy"
     var targetRoleText by remember { mutableStateOf(profile.preferredOccupations.split(",").firstOrNull() ?: "General Worker") }
     var activeTone by remember { mutableStateOf("Professional") } // "Professional", "Technical/Sponsor-aligned", "Creative Leader"
@@ -4486,7 +4560,7 @@ fun ResumeSubScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "AI ATS Resume Optimizer & Builder",
+            text = "ATS Resume Optimizer & Builder",
             color = WhiteActive,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
@@ -4616,7 +4690,8 @@ fun ResumeSubScreen(
                 .widthIn(max = 800.dp)
                 .fillMaxWidth()
                 .padding(vertical = 8.dp)
-                .background(Color(0xFFF3EDF7), shape = RoundedCornerShape(12.dp))
+                .background(NavyDark, shape = RoundedCornerShape(12.dp))
+                .border(1.dp, NavyLight, shape = RoundedCornerShape(12.dp))
                 .padding(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -4626,7 +4701,7 @@ fun ResumeSubScreen(
                     modifier = Modifier
                         .weight(1f)
                         .background(
-                            color = if (isSelected) Color(0xFF6750A4) else Color.Transparent,
+                            color = if (isSelected) EmeraldGreen else Color.Transparent,
                             shape = RoundedCornerShape(8.dp)
                         )
                         .clickable { activeSubMode = mode }
@@ -4638,13 +4713,13 @@ fun ResumeSubScreen(
                         Icon(
                             imageVector = if (mode == "Editor") Icons.Default.Edit else Icons.Default.PlayArrow,
                             contentDescription = null,
-                            tint = if (isSelected) Color.White else Color(0xFF381E72),
+                            tint = if (isSelected) Color.White else SlateMuted,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = mode,
-                            color = if (isSelected) Color.White else Color(0xFF381E72),
+                            color = if (isSelected) Color.White else SlateMuted,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -4752,7 +4827,7 @@ fun ResumeSubScreen(
                                         experienceList.addAll(deserializeExperience(profile.experience))
                                     }
                                     activeStep = 1
-                                    Toast.makeText(context, "✨ Pre-populated ATS Form from LinkedIn Profile!", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Pre-populated ATS Form from LinkedIn Profile!", Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.buttonColors(
@@ -4778,7 +4853,7 @@ fun ResumeSubScreen(
                                         tone = "High-Impact ATS"
                                     )
                                     activeSubMode = "Generator"
-                                    Toast.makeText(context, "🤖 AI generating ATS resume tailored to $targetRole...", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Drafting ATS resume tailored to $targetRole...", Toast.LENGTH_SHORT).show()
                                 },
                                 shape = RoundedCornerShape(8.dp),
                                 colors = ButtonDefaults.outlinedButtonColors(
@@ -4792,7 +4867,7 @@ fun ResumeSubScreen(
                             ) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("AI 1-Click ATS", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                Text("1-Click ATS Draft", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     } else {
@@ -4875,7 +4950,7 @@ fun ResumeSubScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
                                 Text(
-                                    text = "AI Resume Parser & Auto-Filler",
+                                    text = "Resume Parser & Auto-Filler",
                                     color = WhiteActive,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
@@ -5050,7 +5125,7 @@ fun ResumeSubScreen(
                             ) {
                                 Icon(Icons.Default.Info, contentDescription = "Sample", modifier = Modifier.size(14.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Load Sample", fontSize = 11.sp, color = Color(0xFFE8DEF8))
+                                Text("Load Sample", fontSize = 11.sp, color = TealCyan)
                             }
                         }
                     }
@@ -5268,15 +5343,15 @@ fun ResumeSubScreen(
                                                 Text(
                                                     text = kw,
                                                     fontSize = 10.sp,
-                                                    color = if (isAlreadyAdded) SlateMuted else Color(0xFF1D192B)
+                                                    color = if (isAlreadyAdded) SlateMuted else EmeraldGreen
                                                 )
                                             },
                                             colors = AssistChipDefaults.assistChipColors(
-                                                containerColor = if (isAlreadyAdded) NavyMedium else Color(0xFFE8DEF8)
+                                                containerColor = if (isAlreadyAdded) NavyMedium else EmeraldGreen.copy(alpha = 0.12f)
                                             ),
                                             border = BorderStroke(
                                                 width = 1.dp,
-                                                color = if (isAlreadyAdded) NavyLight else Color(0xFFE8DEF8)
+                                                color = if (isAlreadyAdded) NavyLight else EmeraldGreen.copy(alpha = 0.4f)
                                             )
                                         )
                                     }
@@ -5630,11 +5705,11 @@ fun ResumeSubScreen(
                                 onClick = { activeStep-- },
                                 modifier = Modifier.testTag("wizard_back_button"),
                                 shape = RoundedCornerShape(10.dp),
-                                border = BorderStroke(1.dp, Color(0xFF6750A4))
+                                border = BorderStroke(1.dp, EmeraldGreen)
                             ) {
-                                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = Color(0xFF6750A4), modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = EmeraldGreen, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Back", color = Color(0xFF6750A4), fontSize = 12.sp)
+                                Text("Back", color = EmeraldGreen, fontSize = 12.sp)
                             }
                         } else {
                             Spacer(modifier = Modifier.size(1.dp))
@@ -5646,7 +5721,7 @@ fun ResumeSubScreen(
                                 onClick = { activeStep++ },
                                 modifier = Modifier.testTag("wizard_next_button"),
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6750A4))
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)
                             ) {
                                 Text("Next Step", color = Color.White, fontSize = 12.sp)
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -5673,7 +5748,7 @@ fun ResumeSubScreen(
                                 },
                                 modifier = Modifier.testTag("save_resume_details_button"),
                                 shape = RoundedCornerShape(10.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6750A4))
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)
                             ) {
                                 Icon(Icons.Default.Done, contentDescription = "Done", tint = Color.White, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -5686,22 +5761,23 @@ fun ResumeSubScreen(
         } else {
             // Live Preview Section
             
-            // 1. Source selector (Structured vs AI Tailored)
+            // 1. Source selector (Structured vs Tailored CV)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp)
-                    .background(Color(0xFFF3EDF7), shape = RoundedCornerShape(8.dp))
-                    .padding(2.dp),
+                    .background(NavyDark, shape = RoundedCornerShape(8.dp))
+                    .border(1.dp, NavyLight, shape = RoundedCornerShape(8.dp))
+                    .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                listOf("Structured Resume", "AI Tailored CV").forEach { src ->
+                listOf("Structured Resume", "Tailored CV").forEach { src ->
                     val isSelected = activeSource == src
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .background(
-                                color = if (isSelected) Color(0xFF381E72) else Color.Transparent,
+                                color = if (isSelected) EmeraldGreen else Color.Transparent,
                                 shape = RoundedCornerShape(6.dp)
                             )
                             .clickable { activeSource = src }
@@ -5711,7 +5787,7 @@ fun ResumeSubScreen(
                     ) {
                         Text(
                             text = src,
-                            color = if (isSelected) Color.White else Color(0xFF381E72),
+                            color = if (isSelected) Color.White else SlateMuted,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -5776,7 +5852,7 @@ fun ResumeSubScreen(
                         ) {
                             Text(
                                 text = if (expandTips) "Hide Details" else "Review Tips (${atsTips.size})",
-                                color = Color(0xFFE8DEF8),
+                                color = TealCyan,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -5829,8 +5905,8 @@ fun ResumeSubScreen(
                 }
             }
 
-            // AI Builder prompt options if AI Source is selected
-            if (activeSource == "AI Tailored CV") {
+            // Role-specific tailoring options
+            if (activeSource == "Tailored CV") {
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -5841,13 +5917,13 @@ fun ResumeSubScreen(
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
-                            text = "Tailor Materials with Gemini AI",
+                            text = "Role-Specific Career Materials",
                             color = WhiteActive,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
                         Text(
-                            text = "Choose an AI asset to generate using your Google Gemini API key.",
+                            text = "Select a career document to draft using your profile and role criteria.",
                             color = SlateMuted,
                             fontSize = 11.sp,
                             modifier = Modifier.padding(bottom = 8.dp)
@@ -5873,7 +5949,7 @@ fun ResumeSubScreen(
 
                         // Document Type Selection
                         Text(
-                            text = "Target AI Material to Generate:",
+                            text = "Select Document Type:",
                             color = WhiteActive,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -5923,7 +5999,7 @@ fun ResumeSubScreen(
 
                         // Tone selection row
                         Text(
-                            text = "Generation Voice Tone Angle:",
+                            text = "Document Voice & Style:",
                             color = WhiteActive,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -5933,7 +6009,8 @@ fun ResumeSubScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp)
-                                .background(NavyLight, shape = RoundedCornerShape(8.dp))
+                                .background(NavyDark, shape = RoundedCornerShape(8.dp))
+                                .border(1.dp, NavyLight, shape = RoundedCornerShape(8.dp))
                                 .padding(2.dp),
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
@@ -5943,7 +6020,7 @@ fun ResumeSubScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .background(
-                                            color = if (isSelected) Color(0xFF6750A4) else Color.Transparent,
+                                            color = if (isSelected) EmeraldGreen else Color.Transparent,
                                             shape = RoundedCornerShape(6.dp)
                                         )
                                         .clickable { activeTone = toneOption }
@@ -5974,7 +6051,7 @@ fun ResumeSubScreen(
                             if (isGen) {
                                 CircularProgressIndicator(color = Color.White, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Generating $activeAIDocType with Gemini...", color = Color.White, fontSize = 11.sp)
+                                Text("Drafting $activeAIDocType...", color = Color.White, fontSize = 11.sp)
                             } else {
                                 Icon(
                                     imageVector = when (activeAIDocType) {
@@ -6022,12 +6099,12 @@ fun ResumeSubScreen(
                         modifier = Modifier
                             .weight(1f)
                             .background(
-                                color = if (isSelected) Color(0xFFE8DEF8) else Color.Transparent,
+                                color = if (isSelected) EmeraldGreen.copy(alpha = 0.14f) else Color.Transparent,
                                 shape = RoundedCornerShape(12.dp)
                             )
                             .border(
                                 width = 1.dp,
-                                color = if (isSelected) Color(0xFF6750A4) else NavyLight,
+                                color = if (isSelected) EmeraldGreen else NavyLight,
                                 shape = RoundedCornerShape(12.dp)
                             )
                             .clickable { activeTemplate = template }
@@ -6037,7 +6114,7 @@ fun ResumeSubScreen(
                     ) {
                         Text(
                             text = template,
-                            color = if (isSelected) Color(0xFF381E72) else SlateMuted,
+                            color = if (isSelected) EmeraldGreen else SlateMuted,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
@@ -6117,13 +6194,13 @@ fun ResumeSubScreen(
                         Icon(
                             imageVector = Icons.Default.Info,
                             contentDescription = "Print Mode",
-                            tint = Color(0xFFE8DEF8),
+                            tint = TealCyan,
                             modifier = Modifier.size(14.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "A4 VIEW",
-                            color = Color(0xFFE8DEF8),
+                            color = TealCyan,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -6171,9 +6248,9 @@ fun ResumeSubScreen(
                         },
                         modifier = Modifier.testTag("copy_preview_button")
                     ) {
-                        Icon(Icons.Default.Share, contentDescription = "Copy", tint = Color(0xFF6750A4))
+                        Icon(Icons.Default.Share, contentDescription = "Copy", tint = TealCyan)
                     }
-                    if (activeSource == "AI Tailored CV" && resumeRes != null) {
+                    if (activeSource == "Tailored CV" && resumeRes != null) {
                         IconButton(onClick = { viewModel.clearResumeResult() }) {
                             Icon(Icons.Default.Close, contentDescription = "Clear", tint = CoralRed)
                         }
@@ -6185,7 +6262,7 @@ fun ResumeSubScreen(
             val renderText = if (activeSource == "Structured Resume") {
                 getSimulatedMarkdown(name, skills, education, experience, profile, contactEmail, contactPhone)
             } else {
-                resumeRes ?: "No AI drafted content found. Click 'Draft tailored cv' above to generate with Gemini AI."
+                resumeRes ?: "No tailored draft found. Tap 'Draft Tailored CV' above to generate."
             }
 
             ParsedResumeRenderer(renderText, activeTemplate)
@@ -6244,14 +6321,14 @@ fun ResumeSubScreen(
                                 modifier = Modifier
                                     .weight(1f)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isSel) Color(0xFF6750A4) else Color(0xFFF3EDF7))
+                                    .background(if (isSel) EmeraldGreen else Color(0xFFF3F4F6))
                                     .clickable { activeTemplate = tmpl }
                                     .padding(vertical = 4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = tmpl,
-                                    color = if (isSel) Color.White else Color(0xFF49454F),
+                                    color = if (isSel) Color.White else Color(0xFF374151),
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -6278,7 +6355,7 @@ fun ResumeSubScreen(
                         
                         if (activeText.isEmpty()) {
                             Text(
-                                text = "No resume content drafted. Save structured inputs or use the Gemini AI Tailor to fill details.",
+                                text = "No resume content drafted. Save structured inputs or generate a tailored CV.",
                                 color = Color.Gray,
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(16.dp)
@@ -6323,9 +6400,9 @@ fun ResumeSubScreen(
                             colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = NavyDark, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Default.PictureAsPdf, contentDescription = "PDF", tint = Color.White, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Download PDF (.pdf)", color = NavyDark, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            Text("Download PDF (.pdf)", color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
                         }
 
                         OutlinedButton(
@@ -6338,11 +6415,11 @@ fun ResumeSubScreen(
                             },
                             modifier = Modifier.weight(0.8f),
                             shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, Color(0xFF6750A4))
+                            border = BorderStroke(1.dp, EmeraldGreen)
                         ) {
-                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = Color(0xFF6750A4), modifier = Modifier.size(14.dp))
+                            Icon(Icons.Default.ContentCopy, contentDescription = "Copy", tint = EmeraldGreen, modifier = Modifier.size(14.dp))
                             Spacer(modifier = Modifier.width(4.dp))
-                            Text("Copy & Close", color = Color(0xFF6750A4), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            Text("Copy & Close", color = EmeraldGreen, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -6632,7 +6709,7 @@ fun ParsedResumeRenderer(markdownText: String, template: String) {
         modifier = Modifier
             .fillMaxWidth()
             .shadow(4.dp, shape = RoundedCornerShape(8.dp))
-            .border(1.dp, Color(0xFFCAC4D0), RoundedCornerShape(8.dp)),
+            .border(1.dp, Color(0xFFD6D3CD), RoundedCornerShape(8.dp)),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(8.dp)
     ) {
@@ -6754,7 +6831,7 @@ fun RenderExecutiveLine(line: String) {
             Text(
                 text = trimmed.substring(2).trim(),
                 style = TextStyle(
-                    color = Color(0xFF381E72),
+                    color = Color(0xFF0F3D3E),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.ExtraBold
                 ),
@@ -6766,7 +6843,7 @@ fun RenderExecutiveLine(line: String) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 16.dp, bottom = 6.dp)
-                    .background(Color(0xFFE8DEF8), shape = RoundedCornerShape(4.dp))
+                    .background(Color(0xFFE6F4F1), shape = RoundedCornerShape(4.dp))
                     .padding(horizontal = 8.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -6774,13 +6851,13 @@ fun RenderExecutiveLine(line: String) {
                     modifier = Modifier
                         .width(4.dp)
                         .height(14.dp)
-                        .background(Color(0xFF6750A4), shape = RoundedCornerShape(2.dp))
+                        .background(Color(0xFF0A5C4B), shape = RoundedCornerShape(2.dp))
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = trimmed.substring(3).trim(),
                     style = TextStyle(
-                        color = Color(0xFF381E72),
+                        color = Color(0xFF0F3D3E),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -6812,7 +6889,7 @@ fun RenderExecutiveLine(line: String) {
                 Icon(
                     imageVector = Icons.Default.CheckCircle,
                     contentDescription = null,
-                    tint = Color(0xFF6750A4),
+                    tint = Color(0xFF0A5C4B),
                     modifier = Modifier
                         .padding(top = 2.dp, end = 6.dp)
                         .size(10.dp)
@@ -6850,7 +6927,7 @@ fun RenderTechLayout(lines: List<String>) {
                 Text(
                     text = trimmed.substring(2).trim(),
                     style = TextStyle(
-                        color = Color(0xFF381E72),
+                        color = Color(0xFF0F3D3E),
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Black
                     ),
@@ -6864,14 +6941,14 @@ fun RenderTechLayout(lines: List<String>) {
                 Text(
                     text = secTitle,
                     style = TextStyle(
-                        color = Color(0xFF6750A4),
+                        color = Color(0xFF0A5C4B),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.5.sp
                     ),
                     modifier = Modifier
                         .padding(top = 16.dp, bottom = 8.dp)
-                        .background(Color(0xFFF3EDF7), shape = RoundedCornerShape(16.dp))
+                        .background(Color(0xFFF1F5F9), shape = RoundedCornerShape(16.dp))
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 )
             }
@@ -6900,7 +6977,7 @@ fun RenderTechLayout(lines: List<String>) {
                 ) {
                     Text(
                         text = "›",
-                        color = Color(0xFF6750A4),
+                        color = Color(0xFF0A5C4B),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(end = 6.dp)
@@ -6926,13 +7003,13 @@ fun RenderTechLayout(lines: List<String>) {
                                 chunk.forEach { item ->
                                     Box(
                                         modifier = Modifier
-                                            .background(Color(0xFFE8DEF8), shape = RoundedCornerShape(8.dp))
-                                            .border(1.dp, Color(0xFFCAC4D0), RoundedCornerShape(8.dp))
+                                            .background(Color(0xFFE6F4F1), shape = RoundedCornerShape(8.dp))
+                                            .border(1.dp, Color(0xFFD6D3CD), RoundedCornerShape(8.dp))
                                             .padding(horizontal = 10.dp, vertical = 5.dp)
                                     ) {
                                         Text(
                                             text = item.trim(),
-                                            color = Color(0xFF381E72),
+                                            color = Color(0xFF0F3D3E),
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold
                                         )
@@ -8481,7 +8558,7 @@ fun VisaApplicationCard(
                                 "Interviewing" -> TealCyan.copy(alpha = 0.2f)
                                 "Offer Received" -> EmeraldGreen.copy(alpha = 0.2f)
                                 "Sponsorship Approved" -> AmberGold.copy(alpha = 0.2f)
-                                "Visa Filed" -> Color(0xFFD0BCFF).copy(alpha = 0.2f)
+                                "Visa Filed" -> TealCyan.copy(alpha = 0.2f)
                                 "Visa Approved" -> EmeraldGreen
                                 else -> Color.Gray.copy(alpha = 0.2f)
                             }
@@ -8494,7 +8571,7 @@ fun VisaApplicationCard(
                             "Interviewing" -> TealCyan
                             "Offer Received" -> EmeraldGreen
                             "Sponsorship Approved" -> AmberGold
-                            "Visa Filed" -> Color(0xFFD0BCFF)
+                            "Visa Filed" -> TealCyan
                             else -> WhiteActive
                         },
                         fontSize = 10.sp,
@@ -10088,8 +10165,8 @@ fun AdminDashboard(
                         Icon(Icons.Default.QueryStats, contentDescription = null, tint = AmberGold, modifier = Modifier.size(22.dp))
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Site Explorer, Ahrefs AI & Lighthouse Suite", color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
-                            Text("Live Ahrefs v3 AI citations, 16 Site Audit fixes, Lighthouse 99/100 & AdSense.", color = SlateMuted, fontSize = 11.5.sp)
+                            Text("Site Explorer, Citations & Lighthouse Suite", color = WhiteActive, fontWeight = FontWeight.Bold, fontSize = 13.5.sp)
+                            Text("Live Ahrefs v3 search citations, 16 Site Audit fixes, Lighthouse 99/100 & AdSense.", color = SlateMuted, fontSize = 11.5.sp)
                         }
                         Icon(Icons.Default.ChevronRight, contentDescription = "Open SEO Console", tint = AmberGold)
                     }
@@ -10138,8 +10215,8 @@ fun AdminDashboard(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         HealthStatusRow("Google Search Grounding Engine", "ONLINE (11ms ping)")
-                        HealthStatusRow("Gemini AI Content Moderation Model", "ACTIVE")
-                        HealthStatusRow("Ahrefs v3 AI Responses Client", "READY (Secrets BuildConfig)")
+                        HealthStatusRow("Automated Content Moderation Engine", "ACTIVE")
+                        HealthStatusRow("Ahrefs v3 Citations Client", "READY (Secrets BuildConfig)")
                         HealthStatusRow("CV Automated Tailoring Queue", "STANDBY (0 tasks)")
                         HealthStatusRow("Telegram Webhook Listener", "CONNECTED")
                     }
@@ -10951,14 +11028,14 @@ fun SalariesTab(viewModel: JobViewModel) {
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Text(
-                            text = "AI Market Forecast Predictor",
+                            text = "12-Month Visa Market Outlook",
                             color = WhiteActive,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Run a live Gemini neural forecast on 12-month immigration quotas, economic policy changes, and visa volume projections.",
+                            text = "Run a 12-month projection on immigration quotas, policy shifts, and visa volume trends.",
                             color = SlateMuted,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
@@ -10979,7 +11056,7 @@ fun SalariesTab(viewModel: JobViewModel) {
                                         verticalAlignment = Alignment.CenterVertically,
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
-                                        Text("Gemini 12-Month Projection", color = EmeraldGreen, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                        Text("12-Month Quota Outlook", color = EmeraldGreen, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                                         IconButton(
                                             onClick = { viewModel.clearMarketForecast() },
                                             modifier = Modifier.size(16.dp)
@@ -11013,7 +11090,7 @@ fun SalariesTab(viewModel: JobViewModel) {
                             } else {
                                 Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Generate 12-Month AI Forecast", color = Color.White)
+                                Text("Generate 12-Month Outlook", color = Color.White)
                             }
                         }
                     }
@@ -11382,7 +11459,7 @@ fun SalariesTab(viewModel: JobViewModel) {
                     }
 
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFFF0EFFF)),
+                        colors = CardDefaults.cardColors(containerColor = EmeraldGreen.copy(alpha = 0.08f)),
                         border = BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.4f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -11395,7 +11472,7 @@ fun SalariesTab(viewModel: JobViewModel) {
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "AI Visa Eligibility Insights",
+                                    text = "Visa Eligibility Insights",
                                     color = EmeraldGreen,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
@@ -11514,7 +11591,7 @@ fun AiMatcherSubScreen(profile: com.example.data.UserProfileEntity, viewModel: J
                             fontSize = 14.sp
                         )
                         Text(
-                            text = "Configure your Candidate Profile details or use the AI Resume Parser to fill them in automatically. Accurate skills and experience are required for exact matching.",
+                            text = "Configure your Candidate Profile details or use the Resume Parser to fill them in automatically. Accurate skills and experience are required for exact matching.",
                             color = SlateMuted,
                             fontSize = 11.sp,
                             lineHeight = 15.sp
@@ -11844,7 +11921,7 @@ fun AiMatcherSubScreen(profile: com.example.data.UserProfileEntity, viewModel: J
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Text(
-                                            text = if (isDeepScored) "🧠 Deep AI Verified" else "⚡ Local Matcher",
+                                            text = if (isDeepScored) "Deep Audit Verified" else "Quick Match",
                                             color = if (isDeepScored) EmeraldGreen else SlateMuted,
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold
@@ -11965,7 +12042,7 @@ fun AiMatcherSubScreen(profile: com.example.data.UserProfileEntity, viewModel: J
                                             strokeWidth = 1.5.dp
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
-                                        Text("AI Analyzing...", color = Color.White, fontSize = 9.sp)
+                                        Text("Evaluating...", color = Color.White, fontSize = 9.sp)
                                     } else {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Icon(
@@ -11976,7 +12053,7 @@ fun AiMatcherSubScreen(profile: com.example.data.UserProfileEntity, viewModel: J
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = if (isDeepScored) "Re-Scan" else "Deep AI Match",
+                                                text = if (isDeepScored) "Re-Scan" else "Run Fit Audit",
                                                 color = if (isDeepScored) WhiteActive else NavyDark,
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold
@@ -12027,7 +12104,7 @@ fun AiMatcherSubScreen(profile: com.example.data.UserProfileEntity, viewModel: J
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
-                                                    text = "AI Suitability Engine Report (score: ${deepScorePair.first}%)",
+                                                    text = "Role Suitability Report (score: ${deepScorePair.first}%)",
                                                     color = WhiteActive,
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Bold
@@ -12759,7 +12836,7 @@ fun VisaInterviewPrepCard(viewModel: JobViewModel) {
                         fontSize = 15.sp
                     )
                     Text(
-                        text = "Generate realistic embassy & employer interview questions with AI model answers.",
+                        text = "Generate realistic embassy & employer interview questions with model answers.",
                         color = SlateMuted,
                         fontSize = 11.sp
                     )
@@ -13224,7 +13301,7 @@ fun RealtimeJobAlertCard(
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = if (isSubscribed) "⚡ Firestore Live" else "Firestore Ready",
+                                text = if (isSubscribed) "Firestore Live" else "Firestore Ready",
                                 color = if (isSubscribed) EmeraldGreen else SlateMuted,
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold
@@ -13327,7 +13404,7 @@ fun RealtimeJobAlertCard(
                             .background(TealCyan.copy(alpha = 0.12f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text("📱 Push Active", color = TealCyan, fontSize = 9.sp)
+                        Text("Push Active", color = TealCyan, fontSize = 9.sp)
                     }
                     Box(
                         modifier = Modifier
@@ -13335,7 +13412,7 @@ fun RealtimeJobAlertCard(
                             .background(AmberGold.copy(alpha = 0.12f))
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text("📧 Email Synced", color = AmberGold, fontSize = 9.sp)
+                        Text("Email Synced", color = AmberGold, fontSize = 9.sp)
                     }
                 }
 
@@ -13348,7 +13425,7 @@ fun RealtimeJobAlertCard(
                         )
                         Toast.makeText(
                             context,
-                            "⚡ Real-time Firestore Job Streamed! Matching alert notification dispatched.",
+                            "Real-time Firestore job synced! Matching alert notification dispatched.",
                             Toast.LENGTH_SHORT
                         ).show()
                     },
@@ -13478,7 +13555,7 @@ fun AllApiJobsMasterCard(
                         }
                     }
                     Text(
-                        text = "Aggregates live jobs from Google Jobs API, PR Labs Multi-Source, Indeed Scraper & Gemini AI",
+                        text = "Aggregates live jobs from Google Jobs API, PR Labs Multi-Source, Indeed & Curated Registry",
                         color = SlateMuted,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
@@ -13494,10 +13571,10 @@ fun AllApiJobsMasterCard(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 val apiChips = listOf(
-                    "🌐 Google Jobs",
-                    "📊 PR Labs",
-                    "🏢 Indeed",
-                    "✨ Gemini AI"
+                    "Google Jobs",
+                    "PR Labs",
+                    "Indeed",
+                    "Curated Registry"
                 )
                 apiChips.forEach { chipText ->
                     Box(
@@ -13713,7 +13790,7 @@ fun AllApiJobsMasterCard(
                                         .padding(horizontal = 6.dp, vertical = 2.dp)
                                 ) {
                                     Text(
-                                        text = "Gemini: ${res.geminiJobsCount}",
+                                        text = "Curated: ${res.geminiJobsCount}",
                                         color = TealCyan,
                                         fontSize = 10.sp
                                     )

@@ -610,7 +610,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             _isGeneratingResume.value = true
-            _resumeResult.value = "AI is drafting your customized $type ($tone tone)..."
+            _resumeResult.value = "Drafting your customized $type ($tone tone)..."
             val result = GeminiApiClient.generateResumeHelper(
                 fullName = profile.fullName.ifEmpty { "Applicant" },
                 nationality = profile.nationality.ifEmpty { "Global Candidate" },
@@ -638,7 +638,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val profile = repository.getUserProfile()
             if (profile == null) {
-                _compatibilityDetails.value = Pair(50, "Fill in your Profile details in the Match tab to enable AI matching.")
+                _compatibilityDetails.value = Pair(50, "Fill in your Profile details in the Match tab to enable automated role matching.")
                 return@launch
             }
             _isAnalyzingCompatibility.value = true
@@ -764,7 +764,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
                 val cleanQuery = queryText.trim().ifEmpty { "Senior Android Developer" }
                 val cleanCountry = if (country.isBlank() || country == "All") "United Kingdom" else country
                 val newJob = repository.triggerSimulatedRealtimeJobAlert(cleanQuery, cleanCountry)
-                _firestoreAlertStatusMessage.value = "⚡ Live Alert Dispatched: '${newJob.title}' at ${newJob.company} (${newJob.country})"
+                _firestoreAlertStatusMessage.value = "Live Alert Dispatched: '${newJob.title}' at ${newJob.company} (${newJob.country})"
             } catch (e: Exception) {
                 Log.e("JobViewModel", "Failed to trigger live test alert", e)
                 _firestoreAlertStatusMessage.value = "Simulation failed: ${e.message}"
@@ -1069,7 +1069,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
         checkAndTriggerFirstSearchReminder()
         viewModelScope.launch {
             _isFetchingAllApiJobs.value = true
-            _allApiJobsStatusMessage.value = "Connecting to all API keys (Gemini AI, Google Jobs Scraper, Multi-Source PR Labs & Indeed)..."
+            _allApiJobsStatusMessage.value = "Connecting to configured job feeds (Google Jobs, Multi-Source PR Labs & Indeed)..."
             try {
                 val searchQueryText = query.trim().ifEmpty { 
                     _searchQuery.value.trim().ifEmpty { "Visa sponsorship jobs" }
@@ -1077,7 +1077,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
                 val searchCountry = if (country.isNotBlank() && country != "All") country else _selectedCountry.value
                 val result = repository.fetchAllJobsFromAllApis(searchQueryText, searchCountry)
                 _allApiJobsResult.value = result
-                _allApiJobsStatusMessage.value = "⚡ Added ${result.totalJobsAdded} total jobs from all API keys! (Google: ${result.googleJobsCount}, Multi-Source: ${result.multiSourceJobsCount}, Indeed: ${result.indeedJobsCount}, Gemini AI: ${result.geminiJobsCount})"
+                _allApiJobsStatusMessage.value = "Added ${result.totalJobsAdded} total jobs from live feeds (Google: ${result.googleJobsCount}, Multi-Source: ${result.multiSourceJobsCount}, Indeed: ${result.indeedJobsCount}, Curated: ${result.geminiJobsCount})"
                 _searchStatus.value = "Fetched and added ${result.totalJobsAdded} visa-sponsored jobs from all API sources."
             } catch (e: Exception) {
                 Log.e("JobViewModel", "Error fetching from all API keys", e)
@@ -1100,7 +1100,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val (totalCount, apiResult) = repository.addAllAvailableJobs()
                 _allApiJobsResult.value = apiResult
-                _allApiJobsStatusMessage.value = "🚀 All available jobs added! Total catalog now: $totalCount verified jobs across 20+ countries."
+                _allApiJobsStatusMessage.value = "All available jobs added! Total catalog now: $totalCount verified jobs across 20+ countries."
                 _searchStatus.value = "All available jobs successfully loaded and synchronized ($totalCount jobs in catalog)."
             } catch (e: Exception) {
                 Log.e("JobViewModel", "Error in addAllAvailableJobs", e)
@@ -1162,7 +1162,7 @@ class JobViewModel(application: Application) : AndroidViewModel(application) {
     fun generateMarketForecast(countryName: String) {
         viewModelScope.launch {
             _isGeneratingForecast.value = true
-            _marketForecast.value = "AI is analyzing regional immigration streams, wage curves, and economic files for $countryName..."
+            _marketForecast.value = "Analyzing regional immigration streams, wage curves, and visa quotas for $countryName..."
             try {
                 val result = GeminiApiClient.generateMarketForecast(countryName)
                 _marketForecast.value = result

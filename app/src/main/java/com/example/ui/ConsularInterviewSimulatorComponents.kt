@@ -138,14 +138,14 @@ fun ConsularInterviewSimulatorHub(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFFE91E63).copy(alpha = 0.15f))
-                    .border(1.dp, Color(0xFFF48FB1), RoundedCornerShape(10.dp)),
+                    .background(TealCyan.copy(alpha = 0.12f))
+                    .border(1.dp, TealCyan.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.RecordVoiceOver,
                     contentDescription = null,
-                    tint = Color(0xFFF48FB1),
+                    tint = TealCyan,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -158,7 +158,7 @@ fun ConsularInterviewSimulatorHub(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "AI Mock Embassy Interview & Genuine Vacancy Test",
+                    text = "Embassy Interview Practice & Genuine Vacancy Review",
                     color = SlateMuted,
                     fontSize = 12.sp
                 )

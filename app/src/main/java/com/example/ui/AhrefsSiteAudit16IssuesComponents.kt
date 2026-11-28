@@ -680,14 +680,14 @@ fun AhrefsSiteAudit16ActualIssuesCard(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "Site Audit — All Issues (Fix with Letaido)",
+                            text = "Technical Site Audit — 16 Issues Resolved",
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp,
                             color = WhiteActive,
                             modifier = Modifier.semantics { heading() }
                         )
                         Text(
-                            text = "AI · API • Machine Readability, Links, Redirects, Content, JS & Sitemaps",
+                            text = "Schema, Internal Links, Redirects, Content, JS & Sitemaps",
                             fontSize = 11.sp,
                             color = SlateMuted
                         )
@@ -749,7 +749,7 @@ fun AhrefsSiteAudit16ActualIssuesCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Fix All 16 Actual Issues with Letaido (AI · API)",
+                            text = "Automated Remediation Script (All 16 Audit Issues)",
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.ExtraBold,
                             color = TealCyan
@@ -797,7 +797,7 @@ fun AhrefsSiteAudit16ActualIssuesCard(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Fix with Letaido (Copy Script)",
+                                text = "Copy Remediation Script",
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -998,7 +998,7 @@ fun AhrefsSiteAudit16ActualIssuesCard(
                                     Spacer(modifier = Modifier.height(6.dp))
 
                                     Text(
-                                        text = "Letaido AI · API Fix Applied:",
+                                        text = "Technical SEO Fix Applied:",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = EmeraldGreen

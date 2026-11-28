@@ -849,7 +849,7 @@ fun DownloadAppDialog(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("AI ATS Resume Builder & Visa Probability", color = WhiteActive, fontSize = 12.sp)
+                        Text("ATS Resume Builder & Visa Probability", color = WhiteActive, fontSize = 12.sp)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(16.dp))

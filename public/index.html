@@ -630,7 +630,8 @@
       padding: 4px;
       border-radius: 8px;
       border: 1px solid var(--border-color);
-      overflow-x: auto;
+      flex-wrap: wrap;
+      overflow: visible;
       max-width: 100%;
     }
     .nav-tab-btn {
@@ -645,7 +646,7 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
     }
     .nav-tab-btn:hover {
@@ -657,6 +658,34 @@
       color: var(--text-white);
       font-weight: 600;
       border: 1px solid var(--border-accent);
+    }
+    .nav-dropdown {
+      position: relative;
+      display: inline-flex;
+    }
+    .nav-dropdown-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      background: #0F172A;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      z-index: 260;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-dropdown-menu.open {
+      display: flex;
+    }
+    .nav-dropdown-menu .nav-tab-btn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 8px 12px;
+      font-size: 12.5px;
     }
     .header-actions {
       display: flex;
@@ -903,9 +932,9 @@
       position: relative;
     }
     .job-card:hover {
-      border-color: var(--teal);
+      border-color: rgba(52, 211, 153, 0.55);
       transform: translateY(-2px);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
     }
     .job-badge-row {
       display: flex;
@@ -1505,38 +1534,45 @@
           <button class="nav-tab-btn" id="tabBtn-calculator" role="tab" aria-selected="false" aria-controls="section-calculator" onclick="switchTab('calculator')">
             Salary &amp; Tax
           </button>
-          <button class="nav-tab-btn" id="tabBtn-fees" role="tab" aria-selected="false" aria-controls="section-fees" onclick="switchTab('fees')">
-            Visa Fees
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-timeline" role="tab" aria-selected="false" aria-controls="section-timeline" onclick="switchTab('timeline')">
-            Relocation Roadmap
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-soc" role="tab" aria-selected="false" aria-controls="section-soc" onclick="switchTab('soc')">
-            Occupation Codes
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-interview" role="tab" aria-selected="false" aria-controls="section-interview" onclick="switchTab('interview')">
-            Consular Prep
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-coverletter" role="tab" aria-selected="false" aria-controls="section-coverletter" onclick="switchTab('coverletter')">
-            Cover Letter Studio
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-resume" role="tab" aria-selected="false" aria-controls="section-resume" onclick="switchTab('resume')">
-            Resume &amp; ATS Review
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-dossier" role="tab" aria-selected="false" aria-controls="section-dossier" onclick="switchTab('dossier')">
-            Visa Dossier
+          <button class="nav-tab-btn" id="tabBtn-tracker" role="tab" aria-selected="false" aria-controls="section-tracker" onclick="switchTab('tracker')">
+            Saved (<span id="savedCountBadge">0</span>)
           </button>
           <button class="nav-tab-btn" id="tabBtn-alerts" role="tab" aria-selected="false" aria-controls="section-alerts" onclick="switchTab('alerts')">
             Job Alerts (<span id="activeAlertCount">0</span>)
           </button>
-          <button class="nav-tab-btn" id="tabBtn-tracker" role="tab" aria-selected="false" aria-controls="section-tracker" onclick="switchTab('tracker')">
-            Saved (<span id="savedCountBadge">0</span>)
-          </button>
+          <div class="nav-dropdown" id="navToolsWrapper">
+            <button type="button" class="nav-tab-btn" id="tabBtn-tools-menu" aria-haspopup="true" aria-expanded="false" onclick="toggleToolsMenu(event)">
+              Tools &#9662;
+            </button>
+            <div class="nav-dropdown-menu" id="navToolsDropdown" role="menu" aria-label="Visa and Career Tools">
+              <button class="nav-tab-btn" id="tabBtn-fees" role="tab" aria-selected="false" aria-controls="section-fees" onclick="switchTab('fees')">
+                Visa Fees &amp; IHS
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-timeline" role="tab" aria-selected="false" aria-controls="section-timeline" onclick="switchTab('timeline')">
+                Relocation Roadmap
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-soc" role="tab" aria-selected="false" aria-controls="section-soc" onclick="switchTab('soc')">
+                Occupation Codes
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-interview" role="tab" aria-selected="false" aria-controls="section-interview" onclick="switchTab('interview')">
+                Consular Prep
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-coverletter" role="tab" aria-selected="false" aria-controls="section-coverletter" onclick="switchTab('coverletter')">
+                Cover Letter Studio
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-resume" role="tab" aria-selected="false" aria-controls="section-resume" onclick="switchTab('resume')">
+                Resume &amp; ATS Review
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-dossier" role="tab" aria-selected="false" aria-controls="section-dossier" onclick="switchTab('dossier')">
+                Visa Dossier
+              </button>
+              <button class="nav-tab-btn" id="tabBtn-download" role="tab" aria-selected="false" aria-controls="section-download" onclick="switchTab('download')">
+                Android App
+              </button>
+            </div>
+          </div>
           <button class="nav-tab-btn" id="tabBtn-profile" role="tab" aria-selected="false" aria-haspopup="dialog" onclick="openProfileModal()">
             Profile
-          </button>
-          <button class="nav-tab-btn" id="tabBtn-download" role="tab" aria-selected="false" aria-controls="section-download" onclick="switchTab('download')">
-            Android App
           </button>
         </div>
       </nav>
@@ -1587,15 +1623,15 @@
         <p>Filter licensed employers offering Certificate of Sponsorship (UK), EU Blue Card (Germany), LMIA (Canada), and H-1B / O-1 (USA).</p>
       </div>
 
-      <!-- Top-Ranking SEO Keywords Bar & Top 5 Global Platforms Feature Suite -->
-      <div style="background: linear-gradient(135deg, rgba(17, 24, 39, 0.96), rgba(13, 148, 136, 0.08)); border: 1px solid rgba(13, 148, 136, 0.35); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;">
+      <!-- Popular Visa Pathways & Platform Sources -->
+      <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); display: inline-block;"></span>
-            <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.7px; color: var(--text-white); text-transform: uppercase;">Top-Ranking Search Keywords &amp; Top 5 Career Sites Integration</span>
+            <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); display: inline-block;"></span>
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--text-white); text-transform: uppercase;">Popular Visa Pathways &amp; Platform Sources</span>
           </div>
-          <button type="button" class="quick-pill-btn" style="background: rgba(13, 148, 136, 0.18); color: #5EEAD4; border-color: rgba(13, 148, 136, 0.45); font-size: 11px; padding: 4px 12px;" onclick="const el = document.getElementById('top5SitesGrid'); el.style.display = el.style.display === 'none' ? 'grid' : 'none';">
-            ✨ How Top 5 Job Sites Work &amp; Integrated Tools
+          <button type="button" class="quick-pill-btn" style="background: rgba(13, 148, 136, 0.14); color: #5EEAD4; border-color: rgba(13, 148, 136, 0.35); font-size: 11px; padding: 4px 12px;" onclick="const el = document.getElementById('top5SitesGrid'); el.style.display = el.style.display === 'none' ? 'grid' : 'none';">
+            Platform Methodology &amp; Sources
           </button>
         </div>
 
@@ -1772,7 +1808,7 @@
           <span style="font-size: 12px; font-weight: 700; color: #E2E8F0;">Active 2026 Hiring Cycle: All 63 Opportunities Verified &amp; Updated for November 2026</span>
         </div>
         <div style="font-size: 11.5px; color: #93C5FD; font-weight: 600;">
-          ⚡ Daily CoS &amp; LMIA Registry Synchronization
+          Daily CoS &amp; LMIA Registry Synchronization
         </div>
       </div>
 
@@ -3140,15 +3176,15 @@ International Engineering Candidate
           <div style="font-size: 12.5px; font-weight: 700; color: #38BDF8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px;">Why create an account?</div>
           <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #E2E8F0;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 16px;">⚡</span>
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--emerald); flex-shrink: 0;"></span>
               <span><strong>Real-Time Sponsorship Alerts:</strong> Automated matching for your nationality</span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 16px;">🔄</span>
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--teal); flex-shrink: 0;"></span>
               <span><strong>Cross-Device Cloud Sync:</strong> Keep bookmarks and pipeline in sync with Android app</span>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-              <span style="font-size: 16px;">📑</span>
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0;"></span>
               <span><strong>Auto-Generated Consular Dossier:</strong> Instant visa petition salary proofs</span>
             </div>
           </div>
@@ -3210,7 +3246,7 @@ International Engineering Candidate
             </div>
             <div style="background: rgba(15, 23, 42, 0.6); padding: 10px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);">
               <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 2px;">Cloud Sync Status</div>
-              <div style="font-size: 13px; font-weight: 700; color: #10B981;">⚡ Active & Synced</div>
+              <div style="font-size: 13px; font-weight: 700; color: #10B981;">Active &amp; Synced</div>
             </div>
           </div>
         </div>
@@ -3218,10 +3254,10 @@ International Engineering Candidate
         <!-- Quick Actions -->
         <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
           <button type="button" class="btn-primary" style="padding: 12px 18px; font-size: 14px; text-align: center;" onclick="closeGoogleAuthModal(); openProfileModal();">
-            👤 Edit Immigration Profile & Nationality
+            Edit Immigration Profile &amp; Nationality
           </button>
           <button type="button" class="btn-secondary" style="padding: 11px 18px; font-size: 13.5px; text-align: center; background: #1E293B !important; color: #F8FAFC !important; border: 1px solid #475569 !important;" onclick="closeGoogleAuthModal(); switchTab('tracker');">
-            📊 Open Application Pipeline & Tracker
+            Open Application Pipeline &amp; Tracker
           </button>
         </div>
 
@@ -3245,7 +3281,7 @@ International Engineering Candidate
       <a href="#timeline" onclick="switchTab('timeline')">Relocation Roadmap</a>
       <a href="#soc" onclick="switchTab('soc')">UK SOC 2020 &amp; Canada NOC Codes</a>
       <a href="#interview" onclick="switchTab('interview')">Consular Interview Prep</a>
-      <a href="#coverletter" onclick="switchTab('coverletter')">ATS Cover Letter AI</a>
+      <a href="#coverletter" onclick="switchTab('coverletter')">ATS Cover Letter Studio</a>
       <a href="#download" onclick="switchTab('download')">Download Android APK</a>
     </nav>
     <nav aria-label="High-Demand International Visa Pathways and County Career Hubs" class="footer-links" style="margin-bottom: 16px; font-size: 12px; opacity: 0.92;">
@@ -4635,9 +4671,29 @@ International Engineering Candidate
     let currentSelectedJob = null;
     let savedJobIds = JSON.parse(localStorage.getItem('gvj_saved_jobs') || '[]');
 
+    function toggleToolsMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('navToolsDropdown');
+      const btn = document.getElementById('tabBtn-tools-menu');
+      if (!menu) return;
+      const isOpen = menu.classList.toggle('open');
+      if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrapper = document.getElementById('navToolsWrapper');
+      const menu = document.getElementById('navToolsDropdown');
+      const btn = document.getElementById('tabBtn-tools-menu');
+      if (menu && menu.classList.contains('open') && wrapper && !wrapper.contains(e.target)) {
+        menu.classList.remove('open');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
     // Tab Navigation
     function switchTab(tabId) {
       const tabs = ['jobs', 'points', 'sponsors', 'calculator', 'fees', 'timeline', 'soc', 'interview', 'coverletter', 'resume', 'tracker', 'dossier', 'alerts', 'download'];
+      const toolChildTabs = new Set(['fees', 'timeline', 'soc', 'interview', 'coverletter', 'resume', 'dossier', 'download']);
       tabs.forEach(t => {
         const sec = document.getElementById('section-' + t);
         const btn = document.getElementById('tabBtn-' + t);
@@ -4652,6 +4708,14 @@ International Engineering Candidate
           }
         }
       });
+      const toolsBtn = document.getElementById('tabBtn-tools-menu');
+      const toolsMenu = document.getElementById('navToolsDropdown');
+      if (toolsBtn) {
+        if (toolChildTabs.has(tabId)) toolsBtn.classList.add('active');
+        else toolsBtn.classList.remove('active');
+        toolsBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (toolsMenu) toolsMenu.classList.remove('open');
       if (tabId === 'tracker') renderSavedTracker();
       if (tabId === 'sponsors') renderSponsors(SPONSORS_DATA);
       if (tabId === 'soc') renderSocCodes(SOC_DATA);
@@ -4665,12 +4729,12 @@ International Engineering Candidate
     function getRelocationPerks(j) {
       const perks = [];
       const text = (j.relocation + ' ' + j.description).toLowerCase();
-      if (text.includes('flight')) perks.push('✈️ Flights Paid');
-      if (text.includes('apartment') || text.includes('housing') || text.includes('villa')) perks.push('🏠 Housing Covered');
-      if (text.includes('fast-track') || text.includes('2-week') || text.includes('express') || text.includes('immediate')) perks.push('⚡ Fast-Track Visa');
-      if (text.includes('family') || text.includes('spouse') || text.includes('partner')) perks.push('👨‍👩‍👧 Spousal Visa');
-      if (text.includes('stipend') || text.includes('bonus') || text.includes('allowance') || text.includes('moving')) perks.push('📦 Relocation Bonus');
-      if (perks.length === 0) perks.push('📑 100% Legal & CoS');
+      if (text.includes('flight')) perks.push('Flights Paid');
+      if (text.includes('apartment') || text.includes('housing') || text.includes('villa')) perks.push('Housing Covered');
+      if (text.includes('fast-track') || text.includes('2-week') || text.includes('express') || text.includes('immediate')) perks.push('Fast-Track Visa');
+      if (text.includes('family') || text.includes('spouse') || text.includes('partner')) perks.push('Spousal Visa');
+      if (text.includes('stipend') || text.includes('bonus') || text.includes('allowance') || text.includes('moving')) perks.push('Relocation Bonus');
+      if (perks.length === 0) perks.push('100% Legal & CoS');
       return perks;
     }
 
@@ -4705,7 +4769,7 @@ International Engineering Candidate
         const isSaved = isJobInPipeline(j.id);
         const isCompared = typeof comparedWebJobIds !== 'undefined' && comparedWebJobIds.includes(j.id);
         const perks = getRelocationPerks(j);
-        const liveBadge = j.isLiveFeed ? '<span class="live-badge">⚡ LIVE INGESTED</span>' : '';
+        const liveBadge = j.isLiveFeed ? '<span class="live-badge">LIVE SYNC</span>' : '';
         const usdEq = typeof estimateUsdAnnual === 'function' ? estimateUsdAnnual(j) : 0;
         const usdBadge = usdEq > 0 ? `<span style="font-size: 11px; color: var(--teal); font-weight: 600; margin-left: 8px;">(≈ $${usdEq.toLocaleString()} USD/yr)</span>` : '';
         return `
@@ -4714,8 +4778,8 @@ International Engineering Candidate
               <div class="job-badge-row">
                 <span class="visa-pill">${j.visaType}</span> ${liveBadge}
                 <span class="relocation-pill">Relocation Included</span>
-                <span class="country-tag">📍 ${j.city}, ${j.country}</span>
-                <span style="background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;">🟢 ${j.datePosted ? 'Updated ' + j.datePosted : 'Updated Nov 2026'}</span>
+                <span class="country-tag">${j.city}, ${j.country}</span>
+                <span style="background: rgba(16, 185, 129, 0.12); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 6px;">${j.datePosted ? 'Updated ' + j.datePosted : 'Updated Nov 2026'}</span>
               </div>
               <h3 class="job-title">${j.title}</h3>
               <div class="company-name">${j.company}</div>
@@ -4732,7 +4796,7 @@ International Engineering Candidate
                 Details &rarr;
               </button>
               <button class="btn-secondary" type="button" style="padding: 6px 12px; font-size: 11.5px; background: #1E293B !important; border: 1.5px solid ${isCompared ? '#38BDF8' : '#475569'} !important; color: ${isCompared ? '#38BDF8' : '#F8FAFC'} !important; font-weight: 700;" onclick="event.stopPropagation(); toggleCompareWebJob('${j.id}')">
-                ${isCompared ? '✓ Comparing' : '⚖️ Compare'}
+                ${isCompared ? '✓ Comparing' : 'Compare'}
               </button>
               <button class="btn-apply-fast" type="button" onclick="event.stopPropagation(); openJobModal('${j.id}')">
                 ${isSaved ? '★ In Pipeline' : 'Quick Apply'}
@@ -5997,7 +6061,7 @@ International Engineering Candidate
       }
       const score = Math.min(98, Math.max(82, 85 + Math.floor(Math.random() * 12)));
       document.getElementById('interviewScore').innerText = `${score}%`;
-      alert('✨ Consular Answer Evaluated: Strong explanation of legal sponsorship, CoS reference, and technical competency.');
+      alert('Consular Answer Evaluated: Strong explanation of legal sponsorship, CoS reference, and technical competency.');
     }
 
     // Cover Letter Generator
@@ -6526,7 +6590,7 @@ Reference: GVJ-DOS-2026-88192 | globalvisajobs.com`;
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 11.5px; color: var(--text-muted);">
             <span>Min Salary: > ${a.salary === 'ANY' ? 'Any' : '$' + a.salary}</span>
-            <span style="color: var(--emerald); font-weight: 700;">⚡ ${a.matches} Recent Matches</span>
+            <span style="color: var(--emerald); font-weight: 700;">${a.matches} Recent Matches</span>
             <button style="background: none; border: none; color: #FCA5A5; font-weight: 700; cursor: pointer; font-size: 11px;" onclick="deleteAlert('${a.id}')">Delete</button>
           </div>
         </div>

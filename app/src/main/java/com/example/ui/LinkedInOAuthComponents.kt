@@ -143,7 +143,7 @@ fun LinkedInOAuthSyncDialog(
                                 }
                             }
                             Text(
-                                text = "Real-time import into AI ATS Resume Optimizer",
+                                text = "Real-time import into ATS Resume Optimizer",
                                 color = SlateMuted,
                                 fontSize = 12.sp
                             )
@@ -273,7 +273,7 @@ fun LinkedInOAuthSyncDialog(
                             onPreFill = {
                                 onPreFillAtsResume(activeProfile)
                                 viewModel.applyLinkedInImport(activeProfile, autoImportToProfile = true)
-                                Toast.makeText(context, "⚡ Pre-filled Work History, Skills & Education into AI ATS Resume Optimizer!", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Pre-filled Work History, Skills & Education into ATS Resume Optimizer!", Toast.LENGTH_LONG).show()
                                 onDismiss()
                             }
                         )
@@ -288,7 +288,7 @@ fun LinkedInOAuthSyncDialog(
                             onPreFillReady = { mockData ->
                                 onPreFillAtsResume(mockData)
                                 viewModel.applyLinkedInImport(mockData, autoImportToProfile = true)
-                                Toast.makeText(context, "⚡ Imported verified LinkedIn credentials into ATS Resume Optimizer!", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Imported verified LinkedIn credentials into ATS Resume Optimizer!", Toast.LENGTH_LONG).show()
                                 onDismiss()
                             }
                         )
@@ -744,7 +744,7 @@ fun LinkedInConnectionOptionsCard(
                 Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "⚡ 1-Click Fast-Track Sync ($userFullName)",
+                    text = "1-Click Fast-Track Sync ($userFullName)",
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -1012,10 +1012,10 @@ fun LinkedInImportedProfilePreviewCard(
                 ),
                 shape = RoundedCornerShape(12.dp)
             ) {
-                Icon(Icons.Default.Bolt, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(Icons.Default.Sync, contentDescription = null, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "⚡ Pre-Fill AI ATS Resume Optimizer",
+                    text = "Pre-Fill ATS Resume Optimizer",
                     fontWeight = FontWeight.Black,
                     fontSize = 14.5.sp
                 )

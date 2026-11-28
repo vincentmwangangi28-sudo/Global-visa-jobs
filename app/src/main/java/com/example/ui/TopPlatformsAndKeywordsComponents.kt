@@ -82,7 +82,7 @@ val topFiveJobPlatforms = listOf(
         rank = "#2 Pre-Vetted Talent & EOR",
         name = "VanHack",
         tagline = "Verified English & Coding Pipeline + Canadian/EU Employer of Record",
-        howItWorks = "Candidates record English verification intros and pass human-reviewed technical assessments; VanHack's Vanna AI matches them directly to hiring managers.",
+        howItWorks = "Candidates record English verification intros and pass human-reviewed technical assessments; VanHack's technical screening matches them directly to hiring managers.",
         whatItOffers = "Fast-track Canadian LMIA & European work permits, EOR (Employer of Record) relocation pathways, and live interview prep bootcamps.",
         integratedFeatureLabel = "Activate Verified Skill & English Boost",
         actionQuery = "Engineer",
@@ -248,14 +248,14 @@ fun TopRankingKeywordsAndPlatformsSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.AutoAwesome,
+                        imageVector = Icons.Default.Insights,
                         contentDescription = null,
                         tint = if (showPlatformsBenchmark) NavyMedium else EmeraldGreen,
                         modifier = Modifier.size(13.dp)
                     )
                     Spacer(modifier = Modifier.width(5.dp))
                     Text(
-                        text = if (showPlatformsBenchmark) "Hide Top 5 Sites Suite" else "Top 5 Job Sites Features & Insights",
+                        text = if (showPlatformsBenchmark) "Hide Sources" else "Platform Sources & Insights",
                         color = if (showPlatformsBenchmark) NavyMedium else EmeraldGreen,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold
@@ -355,14 +355,14 @@ fun TopRankingKeywordsAndPlatformsSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Bolt,
+                        imageVector = Icons.Default.Tune,
                         contentDescription = null,
                         tint = if (ottaForYouActive) NavyMedium else TealCyan,
                         modifier = Modifier.size(13.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "Otta 'For You' Smart Match",
+                        text = "Otta 'For You' Curation",
                         color = if (ottaForYouActive) NavyMedium else WhiteActive,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold

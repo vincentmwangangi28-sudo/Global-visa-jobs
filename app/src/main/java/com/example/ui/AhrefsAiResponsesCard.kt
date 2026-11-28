@@ -105,8 +105,8 @@ fun AhrefsAiResponsesCard(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "Ahrefs AI Responses Telemetry",
+                            imageVector = Icons.Default.Insights,
+                            contentDescription = "Ahrefs Search Citations Telemetry",
                             tint = TealCyan,
                             modifier = Modifier.size(22.dp)
                         )

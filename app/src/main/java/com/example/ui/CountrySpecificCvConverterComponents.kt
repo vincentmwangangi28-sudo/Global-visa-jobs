@@ -342,7 +342,7 @@ fun CountrySpecificCvConverterCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .border(1.dp, Color(0xFF6750A4).copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+            .border(1.dp, EmeraldGreen.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
             .testTag("country_specific_cv_converter_card"),
         colors = CardDefaults.cardColors(containerColor = NavyMedium),
         shape = RoundedCornerShape(16.dp)
@@ -356,14 +356,14 @@ fun CountrySpecificCvConverterCard(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFF6750A4).copy(alpha = 0.2f))
-                        .border(1.dp, Color(0xFFD0BCFF), RoundedCornerShape(10.dp)),
+                        .background(EmeraldGreen.copy(alpha = 0.12f))
+                        .border(1.dp, EmeraldGreen.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Default.Public,
                         contentDescription = "Country CV Converter",
-                        tint = Color(0xFFD0BCFF),
+                        tint = EmeraldGreen,
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -416,7 +416,7 @@ fun CountrySpecificCvConverterCard(
                     .height(42.dp)
                     .testTag("btn_open_cv_converter_dialog"),
                 shape = RoundedCornerShape(10.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF6750A4))
+                colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen)
             ) {
                 Icon(Icons.Default.Transform, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(8.dp))

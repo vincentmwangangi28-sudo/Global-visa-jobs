@@ -443,7 +443,7 @@ Sincerely,
 ${candidateName}
 Email: ${profile.linkedInEmail.ifEmpty { "[Your Email Address]" }}
 Phone: [Your Phone Number]
-LinkedIn: ${if (profile.linkedInConnected) "Verified via AI Studio" else "[Your LinkedIn Profile]"}
+LinkedIn: ${if (profile.linkedInConnected) "Verified Member Profile" else "[Your LinkedIn Profile]"}
 """.trimIndent()
 
     Card(
