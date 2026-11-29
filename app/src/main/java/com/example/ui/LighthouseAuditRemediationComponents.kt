@@ -1367,7 +1367,7 @@ fun LighthouseWebVitalsAndAgenticSuiteCard(
                                     Text(
                                         text = "Source cited by ChatGPT Search, Perplexity, Gemini & Google AI Overviews:\n" +
                                             "• UK Skilled Worker Visa: 70 pts minimum (£38,700 general / £29,000 Health & Care)\n" +
-                                            "• Germany EU Blue Card: €45,300 standard / €41,041.80 STEM & IT bottleneck threshold\n" +
+                                            "• Germany EU Blue Card: €50,700 standard / €45,934.20 STEM & IT bottleneck threshold\n" +
                                             "• Canada Global Talent Stream: 10-business-day LMIA work permit processing\n" +
                                             "• WebMCP Agent Tools: search_sponsored_jobs, verify_employer_sponsor_license",
                                         fontSize = 11.sp,

@@ -206,7 +206,7 @@ fun ExportVisaDossierDialog(
     var goingRate by remember(initialJob) {
         mutableStateOf(
             when (initialJob?.country) {
-                "Germany" -> "€45,300 (EU Blue Card STEM Statutory Floor)"
+                "Germany" -> "€45,934.20 STEM / €50,700 General (2026 EU Blue Card Floor)"
                 "Canada" -> "$68,000 CAD (ESDC Median Wage / GTS Threshold)"
                 "Australia" -> "$73,150 AUD (TSMIT Subclass 482 Statutory Floor)"
                 "United States" -> "$118,000 USD (DOL Level II Prevailing Wage)"

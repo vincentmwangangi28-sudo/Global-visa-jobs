@@ -28,12 +28,16 @@ jobs:
 
       - name: Verify Public Mirror & Static SEO Files
         run: |
-          test -f index.html && test -f public/index.html
-          diff -u index.html public/index.html
-          test -f robots.txt && test -f public/robots.txt
-          diff -u robots.txt public/robots.txt
-          test -f ads.txt && test -f public/ads.txt
-          test -f llms.txt && test -f public/llms.txt
+          for f in index.html 404.html _redirects robots.txt ads.txt llms.txt \
+            uk-skilled-worker-visa-jobs/index.html \
+            canada-lmia-sponsorship-jobs/index.html \
+            germany-blue-card-chancenkarte/index.html \
+            usa-h1b-cap-exempt-jobs/index.html \
+            kenya-county-cpsb-jobs/index.html \
+            verified-visa-sponsors/index.html; do
+            test -f "$f" && test -f "public/$f"
+            diff -u "$f" "public/$f"
+          done
 
       - name: Refresh Sitemap LastMod Date (UTC)
         run: |
@@ -81,6 +85,12 @@ jobs:
               "keyLocation": "https://globalvisajobs.website/krdzcjx72xyxb42f89acj9md87fem8yt.txt",
               "urlList": [
                 "https://globalvisajobs.website/",
+                "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
+                "https://globalvisajobs.website/canada-lmia-sponsorship-jobs/",
+                "https://globalvisajobs.website/germany-blue-card-chancenkarte/",
+                "https://globalvisajobs.website/usa-h1b-cap-exempt-jobs/",
+                "https://globalvisajobs.website/kenya-county-cpsb-jobs/",
+                "https://globalvisajobs.website/verified-visa-sponsors/",
                 "https://globalvisajobs.website/sitemap.xml",
                 "https://globalvisajobs.website/llms.txt"
               ]

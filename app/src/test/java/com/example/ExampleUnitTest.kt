@@ -351,6 +351,40 @@ class ExampleUnitTest {
     val missingState = com.example.network.RenderDeployClient.triggerDeploy("MY_RENDER_DEPLOY_HOOK_URL")
     assertTrue(missingState is com.example.network.RenderDeployClient.DeployTriggerState.MissingHookUrl)
   }
+
+  @Test
+  fun testAhrefsOpportunitiesDeployedStatusAndUrls() {
+    val items = com.example.ui.defaultAhrefsOpportunities
+    assertEquals(12, items.size)
+    val resolved = items.filter { it.status == com.example.ui.OpportunityStatus.RESOLVED }
+    val outreachInProgress = items.filter { it.status == com.example.ui.OpportunityStatus.IN_PROGRESS }
+    assertEquals(10, resolved.size)
+    assertEquals(2, outreachInProgress.size)
+    assertTrue(outreachInProgress.any { it.id == "links_link_intersect" })
+    assertTrue(outreachInProgress.any { it.id == "links_unlinked_brand_mentions" })
+    assertTrue(items.any { it.targetUrl.contains("/uk-skilled-worker-visa-jobs/") })
+    assertTrue(items.any { it.targetUrl.contains("/canada-lmia-sponsorship-jobs/") })
+    assertTrue(items.any { it.targetUrl.contains("/usa-h1b-cap-exempt-jobs/") })
+    assertTrue(items.any { it.targetUrl.contains("/kenya-county-cpsb-jobs/") })
+    assertTrue(items.any { it.targetUrl.contains("/verified-visa-sponsors/") })
+  }
+
+  @Test
+  fun testBacklinkOutreachTargetsAndPitchGeneration() {
+    val targets = com.example.ui.defaultBacklinkOutreachTargets
+    assertEquals(7, targets.size)
+    assertEquals(4, targets.count { it.channelType == com.example.ui.OutreachChannelType.LINK_INTERSECT })
+    assertEquals(3, targets.count { it.channelType == com.example.ui.OutreachChannelType.UNLINKED_MENTION })
+
+    targets.forEach { target ->
+      assertTrue(target.targetLandingUrl.startsWith("https://globalvisajobs.website/"))
+      val pitch = com.example.ui.buildPersonalizedOutreachPitch(target)
+      assertTrue(pitch.contains(target.publisherName))
+      assertTrue(pitch.contains(target.targetLandingUrl))
+      assertTrue(pitch.contains(target.recommendedAnchor))
+      assertTrue(pitch.contains("Vincent Mwangangi"))
+    }
+  }
 }
 
 

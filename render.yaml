@@ -118,8 +118,59 @@ services:
         source: /index
         destination: /
       - type: redirect
+        source: /jobs
+        destination: /#jobs
+      - type: redirect
         source: /jobs/
         destination: /#jobs
-      - type: rewrite
-        source: /*
-        destination: /index.html
+      - type: redirect
+        source: /uk-sponsored-jobs-2026
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /uk-visa-jobs
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /uk-tier-2-skilled-worker-jobs
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /jobs/uk-sponsorship-2024
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /healthcare/nhs-international-nurse-sponsorship
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /guides/certificate-of-sponsorship-cos-explained
+        destination: /uk-skilled-worker-visa-jobs/
+      - type: redirect
+        source: /canada-lmia-directory-archive
+        destination: /canada-lmia-sponsorship-jobs/
+      - type: redirect
+        source: /canada-lmia-jobs
+        destination: /canada-lmia-sponsorship-jobs/
+      - type: redirect
+        source: /guides/express-entry-crs-cutoffs
+        destination: /canada-lmia-sponsorship-jobs/
+      - type: redirect
+        source: /germany-eu-blue-card-jobs
+        destination: /germany-blue-card-chancenkarte/
+      - type: redirect
+        source: /kenya-county-vacancies-old
+        destination: /kenya-county-cpsb-jobs/
+      - type: redirect
+        source: /kenya-counties/nairobi
+        destination: /kenya-county-cpsb-jobs/
+      - type: redirect
+        source: /apply/vanhack-partner-2024
+        destination: /verified-visa-sponsors/
+      - type: redirect
+        source: /sponsors
+        destination: /verified-visa-sponsors/
+      - type: redirect
+        source: /sponsors/vanhack-verified
+        destination: /verified-visa-sponsors/
+      - type: redirect
+        source: /ats-optimizer
+        destination: /#resume
+      - type: redirect
+        source: /tools/visa-points-calculator
+        destination: /#points

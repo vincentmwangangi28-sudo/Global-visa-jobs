@@ -10102,8 +10102,13 @@ fun AdminDashboard(
 
         if (adminSubTab == "SEO") {
             // Render SeoAuditCenterHub directly as top-level LazyColumn (never wrapped in verticalScroll)
+            val seoRenderDeployState by viewModel.renderDeployState.collectAsStateWithLifecycle()
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                SeoAuditCenterHub(onNavigateBack = { adminSubTab = "Moderation" })
+                SeoAuditCenterHub(
+                    onNavigateBack = { adminSubTab = "Moderation" },
+                    renderDeployState = seoRenderDeployState,
+                    onTriggerRenderDeploy = { viewModel.triggerRenderProductionDeploy() }
+                )
             }
         } else if (adminSubTab == "Automations") {
             Column(
@@ -10946,7 +10951,7 @@ fun SalariesTab(viewModel: JobViewModel) {
                 val countryName = countries.find { it.first == countryCode }?.second ?: countryCode
                 val staticForecast = when (countryCode) {
                     "DE" -> """
-                        • <b>EU Blue Card Reforms:</b> Lower salary thresholds to €45,300 for bottleneck occupations, making fast-track entry significantly easier.
+                        • <b>EU Blue Card Reforms:</b> 2026 salary thresholds set at €45,934.20 for STEM/healthcare bottleneck occupations and €50,700 for general fields, with 3-year IT non-degree eligibility.
                         • <b>Shortage Occupations:</b> Software Developers, Systems Engineers, Healthcare Workers, Electrical Engineers.
                         • <b>Regional Hotspots:</b> Munich, Berlin, Frankfurt, Stuttgart.
                         • <b>Advantage Tip:</b> Under current German regulations, the government has eliminated the labor market priority check for skilled job offers.
@@ -11450,7 +11455,7 @@ fun SalariesTab(viewModel: JobViewModel) {
 
                 item {
                     val advice = when (res.countryCode) {
-                        "DE" -> "In Germany, this median wage of $sym${fmt(res.medianSalary)} meets the EU Blue Card prevailing wage threshold (which requires €45,300 for bottleneck occupations like IT/engineering, and €50,800 for general fields). Your offer is highly competitive for German Blue Card approval!"
+                        "DE" -> "In Germany, this median wage of $sym${fmt(res.medianSalary)} meets the 2026 EU Blue Card prevailing wage threshold (which requires €45,934.20 for bottleneck occupations like IT/engineering, and €50,700 for general fields). Your offer is highly competitive for German Blue Card approval!"
                         "US" -> "For the United States, this median of $sym${fmt(res.medianSalary)} is compliant with H-1B Level 2 Prevailing Wage standards in most MSAs. To confirm, ensure the employer files a Labor Condition Application (LCA) matching this wage bracket."
                         "GB" -> "In the United Kingdom, this median wage of $sym${fmt(res.medianSalary)} is well above the general Skilled Worker Visa minimum salary threshold of £38,700. Sponsored applicants can confidently leverage this benchmark during employer negotiations."
                         "CA" -> "For Canada, LMIA requirements dictate that the employer must pay the median wage of the occupation in the specific region (TFWP High-wage stream). This median value of $sym${fmt(res.medianSalary)} aligns with typical provincial standards."

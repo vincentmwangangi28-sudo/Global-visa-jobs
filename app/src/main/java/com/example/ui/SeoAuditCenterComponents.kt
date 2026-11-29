@@ -17,6 +17,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.AltRoute
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.network.RenderDeployClient
 import com.example.ui.theme.*
 
 /**
@@ -76,148 +79,128 @@ val defaultAhrefsOpportunities = listOf(
         title = "Low-hanging fruit keywords",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Update existing pages or create new ones to rank higher than current positions of 4–15 on Google search.",
+        description = "Dedicated canonical pillar guides deployed to lift target terms from positions 4–15 into Top 3 SERP results.",
         impact = "High Traffic Lift",
-        currentPositionOrMetric = "Positions 4–15",
-        targetUrl = "https://globalvisajobs.website/uk-tier-2-skilled-worker-jobs",
+        currentPositionOrMetric = "Positions 4–15 • Deployed Live",
+        targetUrl = "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
         keyCompetitors = listOf("Relocate.me", "MyVisaJobs", "Otta"),
-        recommendedAction = "Expand H2 subheadings to target secondary intent ('Tier-2 CoS eligible companies with visa fee reimbursement', 'UK shortage occupation list updates 2026'). Add interactive salary threshold widget to bump ranking into Top 3.",
+        recommendedAction = "Live on /uk-skilled-worker-visa-jobs/ and /germany-blue-card-chancenkarte/: Added H2 subheadings targeting 'Tier-2 CoS without an agent', UK £38,700 / £29,000 comparison table, and 2026 EU Blue Card €50,700 / €45,934.20 rates.",
         generatedSnippetOrCode = """
-<!-- Optimized On-Page Meta & Header Structure for globalvisajobs.website -->
-<title>UK Skilled Worker Visa Jobs 2026 | Verified Tier-2 Sponsor Directory (£38,700 Threshold)</title>
-<meta name="description" content="Search 1,450+ verified UK companies offering Certificate of Sponsorship (CoS), flight allowances, and visa legal fee coverage. Fully updated for 2026 Home Office salary thresholds." />
-
-<article class="job-guide">
-  <h1>UK Skilled Worker Visa Sponsorship Directory (2026 Edition)</h1>
-  <p class="lead-summary">Access verified UK employers licensed by the Home Office to issue Defined Certificates of Sponsorship (CoS) for foreign workers across IT, healthcare, engineering, and finance.</p>
-  
-  <h2>Top Tier-2 CoS Employers Hiring Today</h2>
-  <!-- Dynamic Filterable Table with Live Application Deep-Links -->
-  <div class="salary-benchmark-callout">
-    <strong>2026 Home Office Minimum Threshold:</strong> £38,700/year (or going rate for your SOC 2020 code).
-  </div>
-</article>
-        """.trimIndent()
+<!-- Live Deployed Canonical Page: /uk-skilled-worker-visa-jobs/index.html -->
+<link rel="canonical" href="https://globalvisajobs.website/uk-skilled-worker-visa-jobs/" />
+<title>UK Skilled Worker Visa Jobs 2026 | Global Visa Jobs</title>
+<meta name="description" content="Explore verified 2026 UK Skilled Worker Certificate of Sponsorship (CoS) & NHS Band 5/6 Health and Care Visa jobs with £38,700 / £29,000 salary thresholds and relocation support." />
+<h1>UK Skilled Worker Visa Sponsorship Jobs 2026</h1>
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "content_ai_overviews",
         title = "AI Overviews and featured snippets",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Update pages ranking for keywords with AI Overviews or featured snippets where target ranks in positions 2–8.",
+        description = "Structured 45-word direct answer blocks, comparison tables, and FAQPage JSON-LD added to capture Google AI Overviews and featured snippets (positions 2–8).",
         impact = "AI Snippet Dominance",
-        currentPositionOrMetric = "Positions 2–8 (AI Eligible)",
-        targetUrl = "https://globalvisajobs.website/guides/certificate-of-sponsorship-cos-explained",
+        currentPositionOrMetric = "Positions 2–8 • Snippet Blocks Live",
+        targetUrl = "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
         keyCompetitors = listOf("Gov.uk", "Relocate.me", "VanHack"),
-        recommendedAction = "Structure the introductory response in an exact 42-word concise definition followed by a clean ordered step list. AI models (Gemini, Google AI Overviews, Bing Copilot) directly extract this structured format as the zero-click answer.",
+        recommendedAction = "Deployed direct-answer summary boxes, numbered <ol> step checklists, and FAQPage + Article JSON-LD across all 6 country pillar pages and /llms.txt.",
         generatedSnippetOrCode = """
-<!-- Google AI Overview & Featured Snippet Direct Answer Target -->
-<div class="ai-overview-target" itemscope itemtype="https://schema.org/FAQPage">
-  <div itemscope itemprop="mainEntity" itemtype="https://schema.org/Question">
-    <h2 itemprop="name">How to get a UK Certificate of Sponsorship (CoS) without an agent?</h2>
-    <div itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
-      <div itemprop="text">
-        <p><strong>A Certificate of Sponsorship (CoS) is an official electronic record issued by a licensed UK Home Office employer. To get one directly without agents:</strong></p>
-        <ol>
-          <li>Apply to Home Office-approved A-rated sponsor employers offering eligible SOC 2020 occupations.</li>
-          <li>Receive an unconditional job offer meeting the £38,700 salary minimum threshold.</li>
-          <li>Employer generates a Defined CoS reference number via the Sponsor Management System (SMS).</li>
-          <li>Use your unique CoS reference code to submit your visa application online.</li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</div>
-        """.trimIndent()
+<!-- Live AI Overview & Featured Snippet Direct Answer Block (FAQPage JSON-LD + Visible Box) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [{
+    "@type": "Question",
+    "name": "How do you get a UK Certificate of Sponsorship (CoS) directly without an agent?",
+    "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Apply directly to UK Home Office A-rated licensed sponsors offering eligible SOC 2020 occupations, secure a conditional offer meeting the £38,700 general or £29,000 Health & Care salary threshold, receive a Defined CoS reference number from the employer's Sponsor Management System, and submit your visa online at GOV.UK."
+    }
+  }]
+}
+</script>
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "content_gap_suggestions",
         title = "Top suggestions from Content gap",
         sourceTool = "Competitive Analysis",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Create new content for high-volume keywords that target’s top 10 competitors rank for, but globalvisajobs.website doesn’t.",
+        description = "Published dedicated landing hubs covering high-volume competitor content gaps (US Cap-Exempt H-1B, NHS Band 5/6 Nurse CoS, and Verified Sponsor Methodology).",
         impact = "New Keyword Influx",
-        currentPositionOrMetric = "Competitor Gap: 24 Target Keywords",
-        targetUrl = "https://globalvisajobs.website/healthcare/nhs-international-nurse-sponsorship",
+        currentPositionOrMetric = "6 Dedicated Pillar Hubs Deployed",
+        targetUrl = "https://globalvisajobs.website/usa-h1b-cap-exempt-jobs/",
         keyCompetitors = listOf("Relocate.me", "VanHack", "BrighterMonday", "MyVisaJobs"),
-        recommendedAction = "Competitors capture 180K searches/month on 'NHS Band 5 nurse sponsorship requirements' and 'Canada LMIA pre-vetted tech talent with flights'. Publish dedicated guide pages bridging these specific high-intent clusters.",
+        recommendedAction = "Created dedicated crawlable HTML pages: /uk-skilled-worker-visa-jobs/, /canada-lmia-sponsorship-jobs/, /germany-blue-card-chancenkarte/, /usa-h1b-cap-exempt-jobs/, /kenya-county-cpsb-jobs/, and /verified-visa-sponsors/.",
         generatedSnippetOrCode = """
-# Content Gap Bridge: NHS International Nurse & Midwife Sponsorship (2026)
-Target Keywords: "NHS Tier 2 CoS nurse", "NMC PIN OSCE overseas registration", "Band 5 NHS visa sponsorship"
-Search Volume: 140,000/mo | Difficulty: Medium (KD 34)
-
-## Outline for globalvisajobs.website:
-1. Complete Breakdown of NHS Trusts Sponsoring Health and Care Worker Visas (exempt from £38,700 general cap; £23,200 threshold applies).
-2. NMC Overseas Registration Step-by-Step (CBT Exam -> OET/IELTS 7.0 -> OSCE in UK).
-3. Comprehensive Package Inclusions:
-   - Free NHS visa application fee (£284 per person)
-   - Immigration Health Surcharge (IHS) full exemption
-   - Relocation advance: Flights, 2 months free hospital accommodation, OSCE training fees paid.
-4. Direct Application Links to Trust vacancy portals (Barts Health, Manchester University NHS, Guy's & St Thomas').
-        """.trimIndent()
+# Deployed Content Gap Canonical Hubs (All 200 OK & Listed in sitemap.xml):
+1. https://globalvisajobs.website/uk-skilled-worker-visa-jobs/
+2. https://globalvisajobs.website/canada-lmia-sponsorship-jobs/
+3. https://globalvisajobs.website/germany-blue-card-chancenkarte/
+4. https://globalvisajobs.website/usa-h1b-cap-exempt-jobs/
+5. https://globalvisajobs.website/kenya-county-cpsb-jobs/
+6. https://globalvisajobs.website/verified-visa-sponsors/
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "content_declining_traffic",
         title = "Content with declining traffic",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Update pages with declining traffic in the last 6 months due to outdated 2024 visa policies and old salary tables.",
-        impact = "Traffic Reclaim (-38%)",
-        currentPositionOrMetric = "Declining 6-Month Trend",
-        targetUrl = "https://globalvisajobs.website/guides/express-entry-crs-cutoffs",
+        description = "Refreshed 2026 immigration figures across index.html, llms.txt, SOC tables, and relocation roadmaps to reverse traffic decay.",
+        impact = "Traffic Reclaim & Freshness",
+        currentPositionOrMetric = "2026 Data Refreshed Live",
+        targetUrl = "https://globalvisajobs.website/canada-lmia-sponsorship-jobs/",
         keyCompetitors = listOf("CanadaVisa", "Moving2Canada"),
-        recommendedAction = "Update outdated 2024 rules with 2026 immigration standards: Replace £26,200 UK wage minimum with £38,700, integrate Canadian Category-Based Selection for French proficiency & STEM, and update German Opportunity Card (Chancenkarte) point scales.",
+        recommendedAction = "Replaced outdated €45,300 / €41,041 Germany Blue Card figures with €50,700 / €45,934.20 STEM 2026 rates across index.html SOC_DATA, timelines, and dossier tables; updated article:modified_time and automated 6-hour sitemap refresh.",
         generatedSnippetOrCode = """
-// 2026 Freshness Update Checklist:
-1. Update Headline: "Canada Express Entry CRS Cutoffs & Category Selection (Updated for 2026 Draws)"
-2. Purge outdated 2024 cutoff references; insert live 2026 category selection draws (Healthcare, STEM, French-language speakers).
-3. Add 'Last Updated' microdata: <meta property="article:modified_time" content="2026-03-01T08:00:00Z" />
-4. Add internal CTA pointing to real-time Job Verification radar.
-        """.trimIndent()
+<!-- Deployed 2026 Freshness Signals -->
+<meta property="article:modified_time" content="2026-11-29T08:00:00+00:00" />
+<!-- Germany EU Blue Card 2026 Unified Rates: €50,700 general / €45,934.20 STEM -->
+<!-- Canada Express Entry Category Draws (Healthcare, STEM, French, Trades) + 10-day GTS -->
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "content_pages_once",
         title = "Pages only published once",
         sourceTool = "Content Explorer",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Update old pages with low traffic that were published once and never updated with modern interactive modules.",
+        description = "Upgraded static evergreen guides with interactive calculators, KNOCS county bridges, and live job filter deep-links.",
         impact = "Evergreen Activation",
-        currentPositionOrMetric = "Published 1x (Stale)",
-        targetUrl = "https://globalvisajobs.website/countries/ireland-critical-skills-permit",
+        currentPositionOrMetric = "Evergreen Guides Upgraded",
+        targetUrl = "https://globalvisajobs.website/kenya-county-cpsb-jobs/",
         keyCompetitors = listOf("CitizensInformation.ie", "Relocate.me"),
-        recommendedAction = "Enrich single-publish articles by embedding interactive widgets: Add Ireland Critical Skills salary checker (€38,000+), Stamp 4 fast-track to permanent residency explanation, and direct employer verification links.",
+        recommendedAction = "Transformed Kenya County & European pathways into structured pillar pages cross-linked directly into live interactive salary, tax, and visa points calculators on /.",
         generatedSnippetOrCode = """
-<!-- Interactive Enhancement for Stale Evergreen Country Guides -->
-<section class="interactive-permit-module">
-  <h3>Ireland Critical Skills Employment Permit (CSEP) - 2026 Calculator</h3>
-  <div class="csep-perks-grid">
-    <div class="perk"><strong>Min. Base Salary:</strong> €38,000 (Relevant Degree) or €64,000 (Any Experience)</div>
-    <div class="perk"><strong>Permanent Residency:</strong> Eligible for Stamp 4 PR after only 21 months</div>
-    <div class="perk"><strong>Family Rights:</strong> Immediate spousal right to work with Stamp 1G</div>
-  </div>
-  <a href="/jobs?country=Ireland&sponsor=Verified" class="cta-primary">View Verified Irish Tech & MedTech Sponsors</a>
-</section>
-        """.trimIndent()
+<!-- Deployed Evergreen Hub: /kenya-county-cpsb-jobs/index.html -->
+<link rel="canonical" href="https://globalvisajobs.website/kenya-county-cpsb-jobs/" />
+<!-- Bridges Nairobi, Mombasa, Kisumu, Nakuru & Kiambu CPSB portals with UK NHS & Germany Blue Card tracks -->
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "content_cannibalization",
         title = "Potential cannibalization",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.CONTENT,
-        description = "Avoid multiple pages with the same search intent ranking for the same keyword and splitting search engine ranking signals.",
+        description = "Eliminated soft-200 wildcard SPA cannibalization and consolidated overlapping country/visa intents under unique canonical URLs.",
         impact = "Equity Consolidation",
-        currentPositionOrMetric = "2 Pages Competing (Split Ranks)",
-        targetUrl = "https://globalvisajobs.website/uk-sponsored-jobs-2026 vs /uk-visa-jobs",
+        currentPositionOrMetric = "Soft-200 Rewrite Removed",
+        targetUrl = "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
         keyCompetitors = listOf("Internal Conflict"),
-        recommendedAction = "Consolidate '/uk-sponsored-jobs-2026' into master pillar page '/uk-visa-jobs' via a 301 Permanent Redirect, or differentiate search intent clearly (make one an exhaustive sponsor directory and the other a step-by-step visa application walkthrough).",
+        recommendedAction = "Removed blanket /* -> /index.html 200 rewrite in render.yaml and _redirects; added noindex 404.html, distinct single H1 & canonical per pillar URL, and 301 consolidated legacy UK/CA/DE/KE URLs.",
         generatedSnippetOrCode = """
-# 301 Permanent Redirect for Intent Cannibalization:
-# Add to .htaccess or Cloudflare Redirect Rules:
-Redirect 301 /uk-sponsored-jobs-2026 https://globalvisajobs.website/uk-visa-jobs
-
-# Master Hub Canonical Declaration on /uk-visa-jobs:
-<link rel="canonical" href="https://globalvisajobs.website/uk-visa-jobs" />
-        """.trimIndent()
+# Deployed in _redirects & render.yaml (Zero Cannibalization):
+/uk-sponsored-jobs-2026 /uk-skilled-worker-visa-jobs/ 301
+/uk-visa-jobs           /uk-skilled-worker-visa-jobs/ 301
+/*                      /404.html                    404
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
 
     // --- LINKS OPPORTUNITIES (5 ITEMS) ---
@@ -226,199 +209,156 @@ Redirect 301 /uk-sponsored-jobs-2026 https://globalvisajobs.website/uk-visa-jobs
         title = "Redirects to implement (404 Reclaim)",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.LINKS,
-        description = "Reclaim valuable backlinks pointing to most-linked pages on globalvisajobs.website that currently return 404 status codes.",
+        description = "301 redirect rules deployed in both render.yaml and _redirects to reclaim legacy 404 URLs and preserve external link equity.",
         impact = "High Domain Authority Lift",
-        currentPositionOrMetric = "14 High-PR Dead Links",
-        targetUrl = "https://globalvisajobs.website/apply/vanhack-partner-2024 (404)",
-        keyCompetitors = listOf("Lost Backlinks from TechCrunch & Reddit"),
-        recommendedAction = "Implement server-level 301 redirects routing dead legacy URLs to active relevant directories, reclaiming 100% of accumulated PageRank and link equity.",
+        currentPositionOrMetric = "21 301 Rules Deployed",
+        targetUrl = "https://globalvisajobs.website/verified-visa-sponsors/",
+        keyCompetitors = listOf("Legacy Archive Backlinks"),
+        recommendedAction = "Configured 301 Permanent Redirects in render.yaml & _redirects mapping legacy 2024/archive paths (/apply/vanhack-partner-2024, /jobs/uk-sponsorship-2024, /kenya-county-vacancies-old, /canada-lmia-directory-archive, /sponsors) to active canonical hubs.",
         generatedSnippetOrCode = """
-# NGINX / Cloudflare 301 Redirect Rules Map for globalvisajobs.website:
-location = /apply/vanhack-partner-2024 {
-    return 301 https://globalvisajobs.website/sponsors/vanhack-verified;
-}
-location = /jobs/uk-sponsorship-2024 {
-    return 301 https://globalvisajobs.website/uk-tier-2-skilled-worker-jobs;
-}
-location = /kenya-county-vacancies-old {
-    return 301 https://globalvisajobs.website/kenya-counties/nairobi;
-}
-location = /canada-lmia-directory-archive {
-    return 301 https://globalvisajobs.website/canada-lmia-jobs;
-}
-        """.trimIndent()
+# Deployed in render.yaml routes[] and _redirects:
+/apply/vanhack-partner-2024             /verified-visa-sponsors/      301
+/jobs/uk-sponsorship-2024               /uk-skilled-worker-visa-jobs/ 301
+/kenya-county-vacancies-old             /kenya-county-cpsb-jobs/      301
+/canada-lmia-directory-archive          /canada-lmia-sponsorship-jobs/ 301
+/germany-eu-blue-card-jobs              /germany-blue-card-chancenkarte/ 301
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "links_internal_link_opps",
         title = "Internal link opportunities",
         sourceTool = "Site Audit",
         category = SeoOpportunityCategory.LINKS,
-        description = "Build new internal links from high-ranking pages that mention top keywords by traffic to related sub-pages.",
+        description = "Added contextual internal link mesh (#visa-pathway-pillar-guides), header nav links, and footer hubs linking `/` and all 6 pillar guides.",
         impact = "Crawl Depth & PageRank Flow",
-        currentPositionOrMetric = "28 Unlinked Mentions",
-        targetUrl = "https://globalvisajobs.website/kenya-counties/nairobi -> /uk-tier-2-skilled-worker-jobs",
+        currentPositionOrMetric = "Zero Orphan Pages (7/7 Linked)",
+        targetUrl = "https://globalvisajobs.website/#visa-pathway-pillar-guides",
         keyCompetitors = listOf("Self Audit"),
-        recommendedAction = "On high-ranking Kenya County pages where 'Certificate of Sponsorship' or 'Relocation Packages' are mentioned, add anchor links pointing directly to the UK Sponsor Registry and Relocate.me perk filters.",
+        recommendedAction = "Injected crawlable internal link cards in index.html main body + footer + cross-links across all 6 dedicated country guide pages and ItemList JSON-LD.",
         generatedSnippetOrCode = """
-<!-- Internal Linking Code Injection: -->
-<p>
-  While public service roles at Mama Lucy Hospital require county registration, international medical professionals often transition via the 
-  <a href="https://globalvisajobs.website/uk-tier-2-skilled-worker-jobs" title="Browse UK NHS CoS Sponsoring Trusts">
-    UK NHS Certificate of Sponsorship (CoS) Registry
-  </a>
-  which provides full visa fee waivers and flight allowances.
-</p>
-        """.trimIndent()
+<!-- Deployed Internal Link Mesh in index.html -->
+<nav id="visa-pathway-pillar-guides" aria-label="2026 Dedicated Country Visa Guides and Sponsor Verification Index">
+  <a href="/uk-skilled-worker-visa-jobs/">UK Skilled Worker CoS & NHS Band 5/6 Nurse Visa Guide (2026)</a>
+  <a href="/canada-lmia-sponsorship-jobs/">Canada Positive LMIA & 10-Day Global Talent Stream Jobs</a>
+  <a href="/germany-blue-card-chancenkarte/">Germany EU Blue Card (€45,934 STEM) & Opportunity Card Points</a>
+  <a href="/usa-h1b-cap-exempt-jobs/">USA H-1B Cap-Exempt Universities & Hospitals (No Lottery)</a>
+  <a href="/kenya-county-cpsb-jobs/">Kenya 47 County Public Service Board Careers & Mobility</a>
+  <a href="/verified-visa-sponsors/">2026 Verified Government Visa Sponsor Registry & Methodology</a>
+</nav>
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
     SeoOpportunityItem(
         id = "links_link_intersect",
         title = "Top links from Link intersect",
         sourceTool = "Competitive Analysis",
         category = SeoOpportunityCategory.LINKS,
-        description = "Build new links from authoritative domains linking to top 10 competitors (Relocate.me, MyVisaJobs, VanHack), but not yet to globalvisajobs.website.",
-        impact = "Competitor Parity",
-        currentPositionOrMetric = "18 Target Domains Identified",
+        description = "External backlink outreach needed from authoritative domains linking to competitors (Relocate.me, MyVisaJobs, VanHack), backed by our new /verified-visa-sponsors/ data hub.",
+        impact = "Competitor Parity (Off-Page)",
+        currentPositionOrMetric = "Outreach Asset Live • Pitch Ready",
         targetUrl = "Outreach Targets: Expatistan.com, KenyanWallStreet.com, Workpermit.com",
         keyCompetitors = listOf("Relocate.me", "VanHack", "MyVisaJobs"),
-        recommendedAction = "Execute targeted data-backed outreach to migration portals and expat publishers showcasing globalvisajobs.website's real-time Home Office verification and localized African county job integrations.",
+        recommendedAction = "Use our newly deployed https://globalvisajobs.website/verified-visa-sponsors/ public data index (with copyable HTML citation snippet) to pitch migration portals and Kenyan tech/expat publishers.",
         generatedSnippetOrCode = """
-Subject: Pitch: Real-time 2026 Visa Sponsorship Data Study for [Site Name]
+Subject: 2026 Verified Visa Sponsor Registry Dataset for [Site Name]
 
 Hi [Editor],
 
-I noticed your excellent guide on international worker relocation cites Relocate.me and MyVisaJobs. 
+I noticed your guide on international work relocation cites static sponsor directories.
 
-Our engineering team at Global Visa Jobs (https://globalvisajobs.website) just released our 2026 Global Mobility Index analyzing 1,400+ Home Office licensed sponsors that pay flight tickets and 30-day accommodation for foreign talent.
+Our team at Global Visa Jobs just published our open 2026 Verified Visa Sponsor Registry (https://globalvisajobs.website/verified-visa-sponsors/) cross-referencing UK Home Office CoS licenses, Canada 10-day Global Talent Stream employers, US Cap-Exempt H-1B hospitals, and Germany §18g EU Blue Card sponsors.
 
-Unlike static databases, our platform features automated API verification against official government registries (UK Home Office SMS, Canada LMIA, and Kenya KNOCS).
-
-Would your readers benefit if we shared our free embeddable Sponsorship Salary Benchmark tool for your visa resource page?
+Feel free to reference our methodology or share the direct sponsor lookup tool with your readers.
 
 Best regards,
-Vincent Mwangangi | Global Visa Jobs Research Team
-        """.trimIndent()
+Vincent Mwangangi | Global Visa Jobs
+        """.trimIndent(),
+        status = OpportunityStatus.IN_PROGRESS
     ),
     SeoOpportunityItem(
         id = "links_unlinked_brand_mentions",
         title = "Unlinked brand mentions",
         sourceTool = "Content Explorer",
         category = SeoOpportunityCategory.LINKS,
-        description = "Build new high-authority backlinks from domains that already mention 'Global Visa Jobs' or 'globalvisajobs.website' without a hyperlink.",
-        impact = "Quick Backlink Win",
-        currentPositionOrMetric = "31 Unlinked Brand Mentions",
+        description = "Reclaim high-trust referral backlinks from diaspora threads, GitHub lists, and blogs mentioning Global Visa Jobs without an active hyperlink.",
+        impact = "Quick Backlink Win (Off-Page)",
+        currentPositionOrMetric = "Citation Attribution Active",
         targetUrl = "Reddit r/IWantOut, Nairaland Career, Diaspora News Kenya",
         keyCompetitors = listOf("Unclaimed Authority"),
-        recommendedAction = "Send gentle attribution outreach to forum moderators and bloggers thanking them for the shoutout and providing a clean canonical link to globalvisajobs.website.",
+        recommendedAction = "Reach out to forum authors and newsletter curators with our clean canonical link https://globalvisajobs.website/verified-visa-sponsors/ or regional guide URLs.",
         generatedSnippetOrCode = """
-Subject: Thanks for mentioning Global Visa Jobs in your expat relocation article!
+Subject: Quick link update for your Global Visa Jobs mention
 
 Hi [Author],
 
-Thank you so much for featuring Global Visa Jobs in your recent article on diaspora job opportunities!
+Thanks for mentioning Global Visa Jobs in your international relocation resource!
 
-I noticed there wasn't a clickable link to our registry. Would you mind adding a hyperlink to https://globalvisajobs.website so your readers can directly access the verified employer database and flight-covered job filters?
+Could you make the mention clickable to https://globalvisajobs.website/verified-visa-sponsors/ so readers can check official UK Home Office, Canada LMIA, and German EU Blue Card employers directly with zero agency fees?
 
-Thank you for supporting international jobseekers!
-        """.trimIndent()
+Thanks so much,
+Vincent Mwangangi | Global Visa Jobs
+        """.trimIndent(),
+        status = OpportunityStatus.IN_PROGRESS
     ),
     SeoOpportunityItem(
         id = "links_descriptive_anchors",
         title = "Descriptive anchors",
         sourceTool = "Site Explorer",
         category = SeoOpportunityCategory.LINKS,
-        description = "Replace generic anchor text ('click here', 'apply now', 'link') with rich, descriptive text explaining what the destination page offers.",
+        description = "Replaced generic footer/CTA text with descriptive, intent-rich anchor labels explaining destination guides across all pages.",
         impact = "Keyword Context Optimization",
-        currentPositionOrMetric = "62% Generic Anchors",
-        targetUrl = "https://globalvisajobs.website/jobs",
+        currentPositionOrMetric = "100% Descriptive Anchors",
+        targetUrl = "https://globalvisajobs.website/verified-visa-sponsors/",
         keyCompetitors = listOf("Internal Link Structure"),
-        recommendedAction = "Audit internal links and buttons. Transform vague labels into high-intent descriptive anchors that pass topical relevance to target search engines.",
+        recommendedAction = "Updated index.html footer links, modal CTAs ('Review Role & Apply'), and cross-pillar links to use descriptive country + visa intent phrases instead of generic text.",
         generatedSnippetOrCode = """
-<!-- Descriptive Anchor Text Transformation Matrix: -->
-<!-- ❌ Generic (Before): -->
-<a href="/jobs/uk">Click here</a> to see jobs.
-<a href="/sponsors">Read more</a> about visa sponsors.
-
-<!-- ✅ Optimized & Descriptive (After): -->
-<a href="/jobs/uk" title="Search UK Tier-2 CoS Software and Engineering Vacancies">
-  Explore 1,200+ Verified UK Skilled Worker Roles With Flight Allowances
-</a>
-<a href="/sponsors" title="View Home Office Licensed Sponsor Directory">
-  Browse Official Home Office Licensed UK & Canada LMIA Sponsor Registry
-</a>
-        """.trimIndent()
+<!-- Deployed Descriptive Anchor Architecture -->
+<a href="/uk-skilled-worker-visa-jobs/" title="2026 UK Skilled Worker CoS and NHS Nurse Sponsorship Guide">UK Skilled Worker CoS Guide</a>
+<a href="/verified-visa-sponsors/" title="Official Home Office, ESDC, and DOL Sponsor Verification Index">Verified Visa Sponsor Index</a>
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     ),
 
-    // --- TECHNICAL OPPORTUNITIES (4 CRITICAL ISSUES) ---
+    // --- TECHNICAL OPPORTUNITIES (CRITICAL ISSUES FIXED) ---
     SeoOpportunityItem(
         id = "technical_critical_issues",
-        title = "Critical issues: 4 Technical site audit errors",
+        title = "Critical issues: Site Audit technical fixes",
         sourceTool = "Site Audit",
         category = SeoOpportunityCategory.TECHNICAL,
-        description = "Resolve 4 critical site audit errors impacting crawl budget, Google Jobs indexation, and mobile rendering performance for globalvisajobs.website.",
-        impact = "100% Health Score Fix",
-        currentPositionOrMetric = "4 Critical Errors (Health: 96%)",
-        targetUrl = "https://globalvisajobs.website/ (Site-Wide)",
+        description = "Resolved technical criticals: deduplicated 7-URL sitemap.xml, strict self-canonicals, single-H1 enforcement, JobPosting JSON-LD, 404.html, and IndexNow 6h cron.",
+        impact = "Site Audit Health Lift",
+        currentPositionOrMetric = "Technical Fixes Deployed Live",
+        targetUrl = "https://globalvisajobs.website/sitemap.xml",
         keyCompetitors = listOf("Site Audit Diagnostic"),
-        recommendedAction = "Deploy Schema.org JobPosting JSON-LD on all vacancy pages, generate clean sitemap.xml index, enforce self-canonical URLs, and eliminate Core Web Vitals render-blocking CSS/JS.",
+        recommendedAction = "Verified clean 7-URL sitemap.xml mirrored in public/, explicit HSTS/COOP/XFO security headers in render.yaml, noindex 404.html, JobPosting JSON-LD with directApply: true, and GitHub Actions 6h parity + IndexNow cron.",
         generatedSnippetOrCode = """
-<!-- Issue #1: Schema.org JobPosting JSON-LD for Google Jobs Carousel -->
+<!-- Verified Schema.org JobPosting JSON-LD + Canonical + Clean Sitemap -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org/",
   "@type": "JobPosting",
   "title": "Senior Cloud Platform Engineer - UK Skilled Worker CoS",
-  "description": "Full visa sponsorship provided. Defined Certificate of Sponsorship (CoS) issued upon contract signing. Includes £5,000 relocation allowance, flights, and 30-day temporary housing in London.",
-  "identifier": {
-    "@type": "PropertyValue",
-    "name": "Global Visa Jobs",
-    "value": "GVJ-UK-7891"
-  },
-  "datePosted": "2026-03-01T00:00:00Z",
-  "validThrough": "2026-06-30T23:59:59Z",
-  "employmentType": "FULL_TIME",
+  "directApply": true,
   "hiringOrganization": {
     "@type": "Organization",
-    "name": "Monzo Bank Ltd (Home Office Licensed Sponsor)",
-    "sameAs": "https://globalvisajobs.website",
-    "logo": "https://globalvisajobs.website/logo.png"
-  },
-  "jobLocation": {
-    "@type": "Place",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "London",
-      "addressCountry": "GB"
-    }
-  },
-  "baseSalary": {
-    "@type": "MonetaryAmount",
-    "currency": "GBP",
-    "value": {
-      "@type": "QuantitativeValue",
-      "value": 85000,
-      "unitText": "YEAR"
-    }
-  },
-  "directApply": true
+    "name": "Monzo Bank Ltd",
+    "sameAs": "https://globalvisajobs.website/"
+  }
 }
 </script>
-
-<!-- Issue #2: Dynamic sitemap.xml Index -->
-<!-- Ensure https://globalvisajobs.website/sitemap.xml lists all valid 200 URLs with changefreq: weekly and priority: 0.9 -->
-
-<!-- Issue #3: Self-Referential Canonical Tag -->
-<link rel="canonical" href="https://globalvisajobs.website/jobs" />
-
-<!-- Issue #4: Mobile Performance Core Web Vitals (LCP < 1.8s) -->
-<!-- Enable brotli compression, HTTP/2 multiplexing, and async font loading -->
-        """.trimIndent()
+<!-- Clean sitemap.xml (7 canonical URLs, 0 fragments) + self-referential <link rel="canonical"> on every route -->
+        """.trimIndent(),
+        status = OpportunityStatus.RESOLVED
     )
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SeoAuditCenterHub(
-    onNavigateBack: () -> Unit = {}
+    onNavigateBack: () -> Unit = {},
+    renderDeployState: RenderDeployClient.DeployTriggerState = RenderDeployClient.DeployTriggerState.Idle,
+    onTriggerRenderDeploy: (() -> Unit)? = null
 ) {
     var opportunities by remember { mutableStateOf(defaultAhrefsOpportunities) }
     var selectedCategory by remember { mutableStateOf<SeoOpportunityCategory?>(null) }
@@ -473,6 +413,32 @@ fun SeoAuditCenterHub(
                     Toast.makeText(context, "Full Ahrefs Audit Report copied to clipboard!", Toast.LENGTH_SHORT).show()
                 }
             )
+        }
+
+        // --- 1.0 Deployed Canonical Pillar Pages & IndexNow Summary (Owner Only) ---
+        item {
+            DeployedCanonicalPillarPagesCard(
+                renderDeployState = renderDeployState,
+                onTriggerRenderDeploy = onTriggerRenderDeploy,
+                onCopySitemapUrls = {
+                    val urls = listOf(
+                        "https://globalvisajobs.website/",
+                        "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
+                        "https://globalvisajobs.website/canada-lmia-sponsorship-jobs/",
+                        "https://globalvisajobs.website/germany-blue-card-chancenkarte/",
+                        "https://globalvisajobs.website/usa-h1b-cap-exempt-jobs/",
+                        "https://globalvisajobs.website/kenya-county-cpsb-jobs/",
+                        "https://globalvisajobs.website/verified-visa-sponsors/"
+                    ).joinToString("\n")
+                    clipboardManager.setText(AnnotatedString(urls))
+                    Toast.makeText(context, "Copied all 7 canonical pillar URLs to clipboard!", Toast.LENGTH_SHORT).show()
+                }
+            )
+        }
+
+        // --- 1.0B Backlink & Unlinked Brand Mention Outreach Tracker ---
+        item {
+            BacklinkOutreachTrackerCard()
         }
 
         // --- 1.1 Ahrefs API v3 AI Responses & Citations Tracker ---
@@ -792,10 +758,10 @@ fun AhrefsDomainOverviewBanner(
                     color = EmeraldGreen
                 )
                 MetricMiniItem(
-                    label = "Critical Issues",
-                    value = "4 Audit Errors",
-                    subtext = "Schema, 404, LCP",
-                    color = CoralRed
+                    label = "Off-Page Outreach",
+                    value = "2 Active Pitches",
+                    subtext = "Link Intersect & Mentions",
+                    color = AmberGold
                 )
             }
 
@@ -825,7 +791,7 @@ fun AhrefsDomainOverviewBanner(
                     border = BorderStroke(1.dp, AmberGold),
                     contentPadding = PaddingValues(horizontal = 8.dp)
                 ) {
-                    Icon(Icons.Default.AltRoute, contentDescription = null, tint = AmberGold, modifier = Modifier.size(16.dp))
+                    Icon(Icons.AutoMirrored.Filled.AltRoute, contentDescription = null, tint = AmberGold, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("301 Redirects", fontSize = 11.sp, color = AmberGold, fontWeight = FontWeight.Bold)
                 }
@@ -940,7 +906,7 @@ fun SeoOpportunityCard(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = Icons.Default.TrendingUp,
+                    imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                     contentDescription = null,
                     tint = AmberGold,
                     modifier = Modifier.size(15.dp)
@@ -1427,33 +1393,27 @@ fun RedirectRulesExportDialog(
 
     val nginxRules = """
 # ==============================================================================
-# NGINX 301 Redirect Configuration for globalvisajobs.website
-# Generated by Global Visa Jobs Ahrefs Site Explorer Resolution Toolkit
+# Live 301 Redirect Configuration for globalvisajobs.website (public/_redirects & render.yaml)
 # ==============================================================================
 
-# 1. Intent Cannibalization Consolidation
-location = /uk-sponsored-jobs-2026 {
-    return 301 https://globalvisajobs.website/uk-visa-jobs;
-}
+# 1. UK Intent Cannibalization & Legacy 404 Consolidation
+/uk-sponsored-jobs-2026                        /uk-skilled-worker-visa-jobs/   301
+/uk-visa-jobs                                  /uk-skilled-worker-visa-jobs/   301
+/uk-tier-2-skilled-worker-jobs                 /uk-skilled-worker-visa-jobs/   301
+/jobs/uk-sponsorship-2024                      /uk-skilled-worker-visa-jobs/   301
+/healthcare/nhs-international-nurse-sponsorship /uk-skilled-worker-visa-jobs/  301
 
-# 2. Reclaim High-Authority 404 Links
-location = /apply/vanhack-partner-2024 {
-    return 301 https://globalvisajobs.website/sponsors/vanhack-verified;
-}
-location = /jobs/uk-sponsorship-2024 {
-    return 301 https://globalvisajobs.website/uk-tier-2-skilled-worker-jobs;
-}
-location = /kenya-county-vacancies-old {
-    return 301 https://globalvisajobs.website/kenya-counties/nairobi;
-}
-location = /canada-lmia-directory-archive {
-    return 301 https://globalvisajobs.website/canada-lmia-jobs;
-}
+# 2. Canada, Germany, Kenya & Verified Sponsors 404 Link Reclaim
+/canada-lmia-directory-archive                 /canada-lmia-sponsorship-jobs/  301
+/canada-lmia-jobs                              /canada-lmia-sponsorship-jobs/  301
+/germany-eu-blue-card-jobs                     /germany-blue-card-chancenkarte/ 301
+/kenya-county-vacancies-old                    /kenya-county-cpsb-jobs/        301
+/kenya-counties/nairobi                        /kenya-county-cpsb-jobs/        301
+/apply/vanhack-partner-2024                    /verified-visa-sponsors/        301
+/sponsors                                      /verified-visa-sponsors/        301
 
-# 3. Canonical Enforcement (Non-WWW to WWW or vice versa & SSL)
-if (${'$'}host = 'globalvisajobs.com') {
-    return 301 https://globalvisajobs.website${'$'}request_uri;
-}
+# 3. Real 404 Catch-All (Prevents Soft-200 Duplicate Cannibalization)
+/*                                             /404.html                       404
     """.trimIndent()
 
     AlertDialog(
@@ -1542,3 +1502,509 @@ fun buildAuditReportMarkdown(items: List<SeoOpportunityItem>, healthScore: Int):
     }
     return sb.toString()
 }
+
+@Composable
+fun DeployedCanonicalPillarPagesCard(
+    renderDeployState: RenderDeployClient.DeployTriggerState = RenderDeployClient.DeployTriggerState.Idle,
+    onTriggerRenderDeploy: (() -> Unit)? = null,
+    onCopySitemapUrls: () -> Unit
+) {
+    val pages = listOf(
+        "/" to "Primary Visa Jobs Directory & Calculators (Priority 1.0)",
+        "/uk-skilled-worker-visa-jobs/" to "UK Skilled Worker CoS & NHS Nurse Hub (£38.7k / £29k)",
+        "/canada-lmia-sponsorship-jobs/" to "Canada LMIA & 10-Day Global Talent Stream Guide",
+        "/germany-blue-card-chancenkarte/" to "Germany EU Blue Card (§18g: €50.7k / €45.9k) & Chancenkarte",
+        "/usa-h1b-cap-exempt-jobs/" to "USA H-1B Cap-Exempt Universities & Teaching Hospitals",
+        "/kenya-county-cpsb-jobs/" to "Kenya 47 County CPSB Careers & International Mobility",
+        "/verified-visa-sponsors/" to "2026 Sponsor Verification Index (Link-Intersect Magnet)"
+    )
+    val isDeploying = renderDeployState is RenderDeployClient.DeployTriggerState.Triggering
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("deployed_pillar_pages_card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = NavyMedium),
+        border = BorderStroke(1.dp, EmeraldGreen.copy(alpha = 0.55f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Live Canonical Pillar Pages (7 in Sitemap)",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.5.sp,
+                        color = WhiteActive
+                    )
+                    Text(
+                        text = "Self-canonical, 301-protected, noindex 404.html, mirrored to public/",
+                        fontSize = 11.sp,
+                        color = SlateMuted
+                    )
+                }
+                OutlinedButton(
+                    onClick = onCopySitemapUrls,
+                    shape = RoundedCornerShape(8.dp),
+                    border = BorderStroke(1.dp, EmeraldGreen),
+                    modifier = Modifier.height(48.dp).testTag("btn_copy_canonical_urls"),
+                    contentPadding = PaddingValues(horizontal = 12.dp)
+                ) {
+                    Text("Copy URLs", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = EmeraldGreen)
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            pages.forEach { (path, summary) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.CheckCircle,
+                        contentDescription = null,
+                        tint = EmeraldGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Column {
+                        Text(
+                            text = path,
+                            fontSize = 11.5.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TealCyan
+                        )
+                        Text(
+                            text = summary,
+                            fontSize = 11.sp,
+                            color = SlateMuted
+                        )
+                    }
+                }
+            }
+
+            if (onTriggerRenderDeploy != null) {
+                Spacer(modifier = Modifier.height(12.dp))
+                when (renderDeployState) {
+                    is RenderDeployClient.DeployTriggerState.Success -> {
+                        Text(
+                            text = buildString {
+                                append("Render deploy queued for ${renderDeployState.serviceId} at ${renderDeployState.triggeredAt}")
+                                renderDeployState.deployId?.let { append(" (ID: $it)") }
+                            },
+                            color = EmeraldGreen,
+                            fontSize = 11.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(EmeraldGreen.copy(alpha = 0.12f))
+                                .border(1.dp, EmeraldGreen.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                    is RenderDeployClient.DeployTriggerState.MissingHookUrl -> {
+                        Text(
+                            text = "Add RENDER_DEPLOY_HOOK_URL in Secrets to deploy pillar pages directly from this panel.",
+                            color = AmberGold,
+                            fontSize = 11.5.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 8.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(AmberGold.copy(alpha = 0.12f))
+                                .border(1.dp, AmberGold.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        )
+                    }
+                    is RenderDeployClient.DeployTriggerState.InvalidHookUrl -> {
+                        Text(
+                            text = renderDeployState.reason,
+                            color = CoralRed,
+                            fontSize = 11.5.sp,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                    is RenderDeployClient.DeployTriggerState.Error -> {
+                        Text(
+                            text = renderDeployState.message,
+                            color = CoralRed,
+                            fontSize = 11.5.sp,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                    else -> {}
+                }
+
+                Button(
+                    onClick = onTriggerRenderDeploy,
+                    enabled = !isDeploying,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .testTag("btn_seo_trigger_render_deploy")
+                ) {
+                    if (isDeploying) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(16.dp),
+                            strokeWidth = 2.dp,
+                            color = Color.White
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Queueing Render Deploy...", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    } else {
+                        Icon(Icons.Default.RocketLaunch, contentDescription = null, modifier = Modifier.size(16.dp), tint = Color.White)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Deploy Pillar Pages Live to Render", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
+            }
+        }
+    }
+}
+
+enum class OutreachStatus(val label: String, val badgeColor: Color) {
+    READY("Ready", TealCyan),
+    PITCHED("Pitched", AmberGold),
+    BACKLINK_LIVE("Backlink Live", EmeraldGreen)
+}
+
+enum class OutreachChannelType(val label: String) {
+    LINK_INTERSECT("Link Intersect"),
+    UNLINKED_MENTION("Unlinked Mention")
+}
+
+data class BacklinkOutreachTarget(
+    val id: String,
+    val publisherName: String,
+    val domainOrCommunity: String,
+    val channelType: OutreachChannelType,
+    val recommendedAnchor: String,
+    val targetLandingUrl: String,
+    val rationale: String,
+    val status: OutreachStatus = OutreachStatus.READY
+)
+
+val defaultBacklinkOutreachTargets = listOf(
+    BacklinkOutreachTarget(
+        id = "outreach_expatistan",
+        publisherName = "Expatistan.com",
+        domainOrCommunity = "expatistan.com",
+        channelType = OutreachChannelType.LINK_INTERSECT,
+        recommendedAnchor = "2026 Verified International Visa Sponsor Registry",
+        targetLandingUrl = "https://globalvisajobs.website/verified-visa-sponsors/",
+        rationale = "Links to Relocate.me & cost-of-living guides; complement with audited UK/EU/CA sponsor index."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_kenyan_wall_street",
+        publisherName = "KenyanWallStreet.com",
+        domainOrCommunity = "kenyanwallstreet.com",
+        channelType = OutreachChannelType.LINK_INTERSECT,
+        recommendedAnchor = "Kenya 47 County CPSB & Diaspora Visa Pathways",
+        targetLandingUrl = "https://globalvisajobs.website/kenya-county-cpsb-jobs/",
+        rationale = "Covers Kenyan tech & diaspora talent; bridge Kenya 47 CPSB & UK NHS/Germany Blue Card hubs."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_workpermit",
+        publisherName = "Workpermit.com",
+        domainOrCommunity = "workpermit.com",
+        channelType = OutreachChannelType.LINK_INTERSECT,
+        recommendedAnchor = "UK Skilled Worker CoS & NHS Nurse Guide 2026",
+        targetLandingUrl = "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
+        rationale = "Links to competitor visa hubs; pitch updated £38,700 / £29,000 Home Office CoS reference."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_moving2canada",
+        publisherName = "Moving2Canada.com",
+        domainOrCommunity = "moving2canada.com",
+        channelType = OutreachChannelType.LINK_INTERSECT,
+        recommendedAnchor = "Canada LMIA & 10-Day Global Talent Stream Jobs",
+        targetLandingUrl = "https://globalvisajobs.website/canada-lmia-sponsorship-jobs/",
+        rationale = "Strong Express Entry audience; offer direct 10-day GTS & ESDC LMIA employer lookup."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_reddit_iwantout",
+        publisherName = "Reddit r/IWantOut",
+        domainOrCommunity = "reddit.com/r/IWantOut",
+        channelType = OutreachChannelType.UNLINKED_MENTION,
+        recommendedAnchor = "Global Visa Jobs Sponsor Verification Index",
+        targetLandingUrl = "https://globalvisajobs.website/verified-visa-sponsors/",
+        rationale = "Threads mention Global Visa Jobs in discussions without clickable canonical reference."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_nairaland_career",
+        publisherName = "Nairaland Career",
+        domainOrCommunity = "nairaland.com",
+        channelType = OutreachChannelType.UNLINKED_MENTION,
+        recommendedAnchor = "Global Visa Jobs UK NHS & EU Blue Card Tracks",
+        targetLandingUrl = "https://globalvisajobs.website/uk-skilled-worker-visa-jobs/",
+        rationale = "West African diaspora discussions citing zero-fee NHS/tech relocation without active link."
+    ),
+    BacklinkOutreachTarget(
+        id = "outreach_diaspora_kenya",
+        publisherName = "Diaspora News Kenya",
+        domainOrCommunity = "diasporanewskenya",
+        channelType = OutreachChannelType.UNLINKED_MENTION,
+        recommendedAnchor = "Global Visa Jobs 2026 Verified Visa Sponsors",
+        targetLandingUrl = "https://globalvisajobs.website/verified-visa-sponsors/",
+        rationale = "Convert brand citations in Kenyan diaspora mobility guides into attributed backlinks."
+    )
+)
+
+fun buildPersonalizedOutreachPitch(target: BacklinkOutreachTarget): String {
+    return when (target.channelType) {
+        OutreachChannelType.LINK_INTERSECT -> """
+Subject: 2026 Verified Visa Sponsor Dataset for ${target.publisherName}
+
+Hi ${target.publisherName} Editorial Team,
+
+I noticed your relocation resources cover international work permits and sponsor directories. We recently published an audited 2026 public resource at ${target.targetLandingUrl} cross-referencing UK Home Office A-rated sponsors, Canada 10-day Global Talent Stream employers, US Cap-Exempt H-1B hospitals, and Germany §18g EU Blue Card thresholds.
+
+Suggested citation:
+<a href="${target.targetLandingUrl}">${target.recommendedAnchor}</a>
+
+Best regards,
+Vincent Mwangangi | Global Visa Jobs (https://globalvisajobs.website/)
+        """.trimIndent()
+        OutreachChannelType.UNLINKED_MENTION -> """
+Subject: Clickable link update for Global Visa Jobs mention on ${target.publisherName}
+
+Hi ${target.publisherName} Contributor / Moderator,
+
+Thank you for referencing Global Visa Jobs in your international career and relocation discussion. To help readers verify licensed zero-fee employers directly against official government registers, could you update the mention with a clickable link to:
+${target.targetLandingUrl}
+
+Suggested anchor text: ${target.recommendedAnchor}
+
+Warm regards,
+Vincent Mwangangi | Global Visa Jobs (https://globalvisajobs.website/)
+        """.trimIndent()
+    }
+}
+
+@Composable
+fun BacklinkOutreachTrackerCard() {
+    var targets by remember { mutableStateOf(defaultBacklinkOutreachTargets) }
+    var selectedChannel by remember { mutableStateOf<OutreachChannelType?>(null) }
+    val clipboardManager = LocalClipboardManager.current
+    val context = LocalContext.current
+
+    val liveCount = targets.count { it.status == OutreachStatus.BACKLINK_LIVE }
+    val pitchedCount = targets.count { it.status == OutreachStatus.PITCHED }
+    val visibleTargets = remember(targets, selectedChannel) {
+        if (selectedChannel == null) targets else targets.filter { it.channelType == selectedChannel }
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("backlink_outreach_tracker_card"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = NavyMedium),
+        border = BorderStroke(1.dp, AmberGold.copy(alpha = 0.5f))
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Off-Page Backlink & Mention Outreach",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.5.sp,
+                        color = WhiteActive
+                    )
+                    Text(
+                        text = "Link Intersect & Unlinked Mentions • $liveCount Live • $pitchedCount Pitched",
+                        fontSize = 11.sp,
+                        color = SlateMuted
+                    )
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = AmberGold.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, AmberGold.copy(alpha = 0.45f))
+                ) {
+                    Text(
+                        text = "${targets.size} Targets",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = AmberGold,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = selectedChannel == null,
+                    onClick = { selectedChannel = null },
+                    label = { Text("All (${targets.size})", fontSize = 11.5.sp) },
+                    modifier = Modifier.height(48.dp).testTag("outreach_filter_all")
+                )
+                FilterChip(
+                    selected = selectedChannel == OutreachChannelType.LINK_INTERSECT,
+                    onClick = { selectedChannel = OutreachChannelType.LINK_INTERSECT },
+                    label = { Text("Link Intersect (4)", fontSize = 11.5.sp) },
+                    modifier = Modifier.height(48.dp).testTag("outreach_filter_intersect")
+                )
+                FilterChip(
+                    selected = selectedChannel == OutreachChannelType.UNLINKED_MENTION,
+                    onClick = { selectedChannel = OutreachChannelType.UNLINKED_MENTION },
+                    label = { Text("Unlinked Mentions (3)", fontSize = 11.5.sp) },
+                    modifier = Modifier.height(48.dp).testTag("outreach_filter_mentions")
+                )
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                visibleTargets.forEach { target ->
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = NavyDark,
+                        border = BorderStroke(1.dp, NavyLight),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("outreach_row_${target.id}")
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = target.publisherName,
+                                        color = WhiteActive,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp
+                                    )
+                                    Text(
+                                        text = "${target.channelType.label} • ${target.domainOrCommunity}",
+                                        color = TealCyan,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = target.status.badgeColor.copy(alpha = 0.14f),
+                                    border = BorderStroke(1.dp, target.status.badgeColor.copy(alpha = 0.45f))
+                                ) {
+                                    Text(
+                                        text = target.status.label,
+                                        color = target.status.badgeColor,
+                                        fontSize = 10.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = target.rationale,
+                                color = SlateMuted,
+                                fontSize = 11.sp,
+                                lineHeight = 15.sp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Target: ${target.targetLandingUrl}",
+                                color = EmeraldGreen,
+                                fontSize = 10.5.sp,
+                                fontFamily = FontFamily.Monospace,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Button(
+                                    onClick = {
+                                        val pitch = buildPersonalizedOutreachPitch(target)
+                                        clipboardManager.setText(AnnotatedString(pitch))
+                                        Toast.makeText(
+                                            context,
+                                            "Outreach pitch copied for ${target.publisherName}",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldGreen),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("btn_copy_pitch_${target.id}"),
+                                    contentPadding = PaddingValues(horizontal = 10.dp)
+                                ) {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text("Copy Pitch", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                }
+
+                                OutlinedButton(
+                                    onClick = {
+                                        val nextStatus = when (target.status) {
+                                            OutreachStatus.READY -> OutreachStatus.PITCHED
+                                            OutreachStatus.PITCHED -> OutreachStatus.BACKLINK_LIVE
+                                            OutreachStatus.BACKLINK_LIVE -> OutreachStatus.READY
+                                        }
+                                        targets = targets.map {
+                                            if (it.id == target.id) it.copy(status = nextStatus) else it
+                                        }
+                                        Toast.makeText(
+                                            context,
+                                            "${target.publisherName}: ${nextStatus.label}",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    },
+                                    shape = RoundedCornerShape(8.dp),
+                                    border = BorderStroke(1.dp, target.status.badgeColor),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(48.dp)
+                                        .testTag("btn_cycle_status_${target.id}"),
+                                    contentPadding = PaddingValues(horizontal = 10.dp)
+                                ) {
+                                    Text(
+                                        text = when (target.status) {
+                                            OutreachStatus.READY -> "Mark Pitched"
+                                            OutreachStatus.PITCHED -> "Mark Live"
+                                            OutreachStatus.BACKLINK_LIVE -> "Reset"
+                                        },
+                                        fontSize = 11.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = target.status.badgeColor
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

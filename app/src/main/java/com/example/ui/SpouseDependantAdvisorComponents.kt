@@ -83,8 +83,8 @@ object SpouseDependantRepository {
             childrenEducationRights = "Free Public Gymnasium / Realschule + €250/mo Kindergeld Child Benefit",
             healthcareScheme = "Statutory Family Health Insurance (Gesetzliche Krankenversicherung - TK/Barmer/AOK)",
             ihsOrHealthCostAnnualPerPerson = "€0 Extra (Spouse and children are co-insured for free under primary applicant's GKV plan)",
-            monthlyMaintenanceProofPerDependant = "None required if primary gross salary satisfies Blue Card threshold (€41,041 MINT / €45,300 standard)",
-            minimumPrimarySalaryForFamily = "€41,041 / year (MINT Shortage) or €45,300 / year (Standard)",
+            monthlyMaintenanceProofPerDependant = "None required if primary gross salary satisfies Blue Card threshold (€45,934.20 MINT / €50,700 standard)",
+            minimumPrimarySalaryForFamily = "€45,934.20 / year (MINT Shortage) or €50,700 / year (Standard)",
             familyReunionProcessingTimeWeeks = 6,
             permanentResidencyIncluded = true,
             keyLegalAdvice = "Germany pays €250 per month per child in Kindergeld (child benefit) directly to the expat family from month one of official municipal registration (Anmeldung)."

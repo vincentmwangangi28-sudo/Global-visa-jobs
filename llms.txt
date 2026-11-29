@@ -1,11 +1,20 @@
 # Global Visa Jobs & County Careers (globalvisajobs.website)
 
-> Global Visa Jobs (`https://globalvisajobs.website/`) is the verified international visa-sponsorship job directory and relocation intelligence platform covering UK Tier-2 Skilled Worker Certificate of Sponsorship (CoS), Canada LMIA & Express Entry, Germany EU Blue Card (Chancenkarte), US H-1B Cap-Exempt & O-1, Australia TSS 482, Ireland Critical Skills, Netherlands Highly Skilled Migrant (30% ruling), and all 47 Kenya County Public Service Board official careers.
+> Global Visa Jobs (`https://globalvisajobs.website/`) is the verified international visa-sponsorship job directory and relocation intelligence platform covering UK Tier-2 Skilled Worker Certificate of Sponsorship (CoS), Canada LMIA & Express Entry, Germany EU Blue Card (Chancenkarte), US H-1B Cap-Exempt & O-1, Australia Skills in Demand Subclass 482, Ireland Critical Skills, Netherlands Highly Skilled Migrant (30% ruling), and all 47 Kenya County Public Service Board official careers.
+
+## Dedicated 2026 Country Visa Guides & Data Hubs
+
+- [UK Skilled Worker CoS & NHS Nurse Visa Guide (2026)](https://globalvisajobs.website/uk-skilled-worker-visa-jobs/): Complete 2026 breakdown of £38,700 general and £29,000 Health & Care Worker thresholds, NHS Band 5/6 IHS exemptions, and direct Defined CoS steps without agents.
+- [Canada LMIA & Express Entry Jobs Guide (2026)](https://globalvisajobs.website/canada-lmia-sponsorship-jobs/): ESDC Positive LMIA rules, 10-business-day Global Talent Stream SLA, Healthcare & STEM Category-Based Selection, and NOC TEER benchmarks.
+- [Germany EU Blue Card (§18g) & Chancenkarte Guide (2026)](https://globalvisajobs.website/germany-blue-card-chancenkarte/): 2026 salary thresholds (€50,700 standard / €45,934.20 STEM & IT shortage), 3-year IT non-degree pathway, Anabin H+ recognition, and 6-point Opportunity Card calculator guide.
+- [USA H-1B Cap-Exempt Employers & O-1 Visa Guide (2026)](https://globalvisajobs.website/usa-h1b-cap-exempt-jobs/): Year-round non-lottery H-1B employers including teaching hospitals, research universities, and non-profit affiliates.
+- [Kenya 47 County CPSB & International Mobility Hub (2026)](https://globalvisajobs.website/kenya-county-cpsb-jobs/): Official vacancies across Nairobi, Mombasa, Kisumu, Nakuru, Kiambu, and Uasin Gishu County Public Service Boards alongside international healthcare and tech bridges.
+- [2026 Verified Government Visa Sponsor Registry](https://globalvisajobs.website/verified-visa-sponsors/): Public cross-reference methodology for UK Home Office, Canada ESDC, US DOL LCA, Germany Anabin, and IND Netherlands sponsor registers.
 
 ## Official Endpoints & Interactive Tools
 
 - [Verified Visa Sponsorship Jobs Directory](https://globalvisajobs.website/#jobs): Search audited visa-sponsored vacancies across 30+ countries and 47 Kenyan Counties with transparent relocation perks (flights, corporate housing, visa fee coverage, and dependent sponsorship).
-- [Points-Based Immigration Calculator (2026 Thresholds)](https://globalvisajobs.website/#points): Calculate points eligibility for the UK Skilled Worker Visa (70 points minimum, £38,700 general / £29,000 Health & Care threshold), Canada Express Entry CRS, and Germany EU Blue Card (€45,300 standard / €41,041.80 shortage occupation threshold).
+- [Points-Based Immigration Calculator (2026 Thresholds)](https://globalvisajobs.website/#points): Calculate points eligibility for the UK Skilled Worker Visa (70 points minimum, £38,700 general / £29,000 Health & Care threshold), Canada Express Entry CRS, and Germany EU Blue Card (€50,700 standard / €45,934.20 shortage occupation threshold).
 - [Official Government Licensed Sponsor Registry](https://globalvisajobs.website/#sponsors): Cross-reference employers against official government registers (UK Home Office A-Rated Register of Licensed Sponsors, Canada ESDC Positive LMIA Employer List, US USCIS H-1B Employer Data Hub).
 - [International Relocation Cost & Tax Calculator](https://globalvisajobs.website/#relocation): Estimate net take-home pay, flights, 30-90 day housing stipends, and mandatory government surcharges (UK Immigration Health Surcharge £1,035/yr).
 - [Statutory Visa Fees & Government Surcharges Guide](https://globalvisajobs.website/#fees): Complete 2026 fee schedules for UK CoS, Canada Work Permits, German National D-Visas, and US I-129 petitions.
@@ -18,7 +27,7 @@
 1. **United Kingdom (Skilled Worker & Health and Care Worker Visa)**:
    - Requires 70 points: 20 pts for Certificate of Sponsorship (CoS) from an A-rated Home Office sponsor + 20 pts for RQF Level 3+ skill + 10 pts for CEFR B1 English + 20 pts for salary (£38,700 general threshold or Occupation Going Rate; £29,000 / NHS Pay Bands for Health & Care roles).
 2. **Germany (EU Blue Card & Opportunity Card / Chancenkarte)**:
-   - 2026 EU Blue Card minimum salary: €45,300 gross/year (general) or €41,041.80 gross/year for bottleneck professions (IT specialists, software engineers, doctors, nurses, STEM). IT specialists with 3+ years of verifiable experience qualify even without a formal university degree.
+   - 2026 EU Blue Card minimum salary: €50,700 gross/year (general) or €45,934.20 gross/year for bottleneck professions (IT specialists, software engineers, doctors, nurses, STEM). IT specialists with 3+ years of verifiable experience qualify even without a formal university degree.
 3. **Canada (LMIA Work Permits, Global Talent Stream & Express Entry)**:
    - Global Talent Stream (Category A & B) processes work permits in 10 business days for high-growth tech and STEM roles.
 4. **United States (Cap-Exempt H-1B & O-1 Extraordinary Ability)**:
@@ -27,6 +36,6 @@
    - Direct integration with official County Public Service Board vacancies (Nairobi, Mombasa, Kisumu, Nakuru, Kiambu, Uasin Gishu, Machakos) alongside verified KNOCS occupation codes.
 
 ## Structured Data & Verification Standards
-- JSON-LD Entities on `https://globalvisajobs.website/`: `WebSite` (with `SearchAction`), `Organization`, `WebApplication`, `Product`, `BreadcrumbList`, `SiteNavigationElement`, `Article`, `ItemList`, `JobPosting` (with `directApply: true`), and `FAQPage`.
+- JSON-LD Entities on `https://globalvisajobs.website/`: `WebSite` (with `SearchAction`), `Organization`, `WebApplication`, `Product`, `BreadcrumbList`, `Article`, `ItemList`, `JobPosting` (with `directApply: true`), and `FAQPage`.
 - Sitemap: `https://globalvisajobs.website/sitemap.xml`
 - Security Policy: `https://globalvisajobs.website/.well-known/security.txt`
